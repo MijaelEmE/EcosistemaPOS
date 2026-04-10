@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS events (
     id UUID PRIMARY KEY,
+    sequence_id BIGSERIAL UNIQUE,
     stream_id UUID NOT NULL,
     version INT NOT NULL,
     type VARCHAR(100) NOT NULL,
@@ -10,3 +11,20 @@ CREATE TABLE IF NOT EXISTS events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_stream_id ON events(stream_id);
+CREATE INDEX IF NOT EXISTS idx_events_sequence_id ON events(sequence_id);
+
+CREATE TABLE IF NOT EXISTS products (
+    id UUID PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    sku VARCHAR(50) NOT NULL UNIQUE,
+    price INTEGER NOT NULL,
+    category VARCHAR(100),
+    stock_quantity INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS projection_checkpoints (
+    worker_name VARCHAR(100) PRIMARY KEY,
+    last_sequence_id BIGINT NOT NULL DEFAULT 0
+);

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"log"
 	"os"
@@ -8,11 +9,15 @@ import (
 	"github.com/ecosistema-pos/backend/internal/infrastructure/api"
 	"github.com/ecosistema-pos/backend/internal/infrastructure/persistence"
 	"github.com/ecosistema-pos/backend/internal/usecase/command_handler"
+	"github.com/ecosistema-pos/backend/internal/usecase/projection_worker"
 	"github.com/ecosistema-pos/backend/internal/usecase/sync_handler"
 	_ "github.com/lib/pq"
 )
 
 func main() {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
 		dbURL = "postgres://user:password@localhost:5432/ecosistema_pos?sslmode=disable"
@@ -30,10 +35,17 @@ func main() {
 
 	// Initialize repositories
 	eventStore := persistence.NewPostgresEventStore(db)
+	productRepo := persistence.NewPostgresProductRepository(db)
+	checkpointRepo := persistence.NewPostgresCheckpointRepository(db)
 
 	// Initialize use cases
 	saleHandler := command_handler.NewSaleHandler(eventStore)
 	pushHandler := sync_handler.NewPushHandler(eventStore)
+	_ = command_handler.NewProductHandler(eventStore, productRepo) // Initialized but not used yet in API
+
+	// Initialize and start projection worker
+	productProjectionWorker := projection_worker.NewProductProjectionWorker(eventStore, productRepo, checkpointRepo)
+	go productProjectionWorker.Start(ctx)
 
 	// Setup router
 	router := api.SetupRouter(saleHandler, pushHandler)

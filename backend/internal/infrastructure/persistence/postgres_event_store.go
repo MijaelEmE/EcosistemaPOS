@@ -95,8 +95,8 @@ func (s *PostgresEventStore) Load(ctx context.Context, streamID uuid.UUID) ([]ev
 
 // LoadFrom retrieves events for a stream starting from a specific version
 func (s *PostgresEventStore) LoadFrom(ctx context.Context, streamID uuid.UUID, fromVersion int) ([]event.Envelope, error) {
-	rows, err := s.db.QueryContext(ctx, 
-		"SELECT id, stream_id, version, type, payload, metadata, created_at FROM events WHERE stream_id = $1 AND version > $2 ORDER BY version ASC",
+	rows, err := s.db.QueryContext(ctx,
+		"SELECT id, sequence_id, stream_id, version, type, payload, metadata, created_at FROM events WHERE stream_id = $1 AND version > $2 ORDER BY version ASC",
 		streamID, fromVersion,
 	)
 	if err != nil {
@@ -104,17 +104,35 @@ func (s *PostgresEventStore) LoadFrom(ctx context.Context, streamID uuid.UUID, f
 	}
 	defer rows.Close()
 
+	return s.scanEvents(rows)
+}
+
+// LoadFromSequence retrieves events from all streams starting from a specific sequence_id
+func (s *PostgresEventStore) LoadFromSequence(ctx context.Context, fromSequence int64, limit int) ([]event.Envelope, error) {
+	rows, err := s.db.QueryContext(ctx,
+		"SELECT id, sequence_id, stream_id, version, type, payload, metadata, created_at FROM events WHERE sequence_id > $1 ORDER BY sequence_id ASC LIMIT $2",
+		fromSequence, limit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	return s.scanEvents(rows)
+}
+
+func (s *PostgresEventStore) scanEvents(rows *sql.Rows) ([]event.Envelope, error) {
 	var events []event.Envelope
 	for rows.Next() {
 		var e event.Envelope
-		err := rows.Scan(&e.ID, &e.StreamID, &e.Version, &e.Type, &e.Payload, &e.Metadata, &e.CreatedAt)
+		err := rows.Scan(&e.ID, &e.SequenceID, &e.StreamID, &e.Version, &e.Type, &e.Payload, &e.Metadata, &e.CreatedAt)
 		if err != nil {
 			return nil, err
 		}
 		events = append(events, e)
 	}
 
-	if err = rows.Err(); err != nil {
+	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 

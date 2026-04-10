@@ -10,15 +10,18 @@ import (
 
 // EventStore defines the persistence contract for event streams
 type EventStore interface {
-	// Append adds events to a stream. 
+	// Append adds events to a stream.
 	// expectedVersion is used for Optimistic Concurrency Control.
 	Append(ctx context.Context, streamID uuid.UUID, expectedVersion int, events []event.Envelope) error
-	
+
 	// Load retrieves all events for a stream
 	Load(ctx context.Context, streamID uuid.UUID) ([]event.Envelope, error)
-	
+
 	// LoadFrom retrieves events for a stream starting from a specific version
 	LoadFrom(ctx context.Context, streamID uuid.UUID, fromVersion int) ([]event.Envelope, error)
+
+	// LoadFromSequence retrieves events from all streams starting from a specific sequence_id
+	LoadFromSequence(ctx context.Context, fromSequence int64, limit int) ([]event.Envelope, error)
 
 	// AppendBatch adds multiple sets of events to different streams in a single transaction
 	AppendBatch(ctx context.Context, batch []StreamBatch) error

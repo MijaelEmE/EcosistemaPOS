@@ -1,0 +1,32 @@
+# Tasks: backoffice-products
+
+## Phase 1: Storage Layer
+
+- [x] 1.1 Modify `backend/init.sql` to add `sequence_id BIGSERIAL` to `events` table.
+- [x] 1.2 Create `products` (Read Model) table in `backend/init.sql`.
+- [x] 1.3 Create `projection_checkpoints` table in `backend/init.sql`.
+
+## Phase 2: Domain Layer (Write)
+
+- [x] 2.1 Create `backend/internal/domain/command/product.go` (`CreateProduct`, `UpdateProduct`).
+- [x] 2.2 Create `backend/internal/domain/event/product.go` (`ProductCreated`, `ProductUpdated`).
+- [x] 2.3 Implement `ProductCommandHandler` in `backend/internal/usecase/command_handler/product_handler.go`.
+- [x] 2.4 Add validation for SKU uniqueness and required fields.
+
+## Phase 3: Infrastructure (Read Model Sync)
+
+- [x] 3.1 Implement `ProductRepository` (Postgres) in `backend/internal/infrastructure/persistence/postgres_product_repository.go`.
+- [x] 3.2 Implement `ProjectionWorker` in `backend/internal/usecase/projection_worker/product_projection.go`.
+- [x] 3.3 Register `ProjectionWorker` in `backend/cmd/api/main.go`.
+
+## Phase 4: API
+
+- [ ] 4.1 Implement API Handlers in `backend/internal/infrastructure/api/product_handlers.go`.
+- [ ] 4.2 Add product routes to `backend/internal/infrastructure/api/router.go`.
+
+## Phase 5: Frontend
+
+- [ ] 5.1 Initialize Next.js in `/dashboard`.
+- [ ] 5.2 Implement product listing page.
+- [ ] 5.3 Implement product creation form.
+- [ ] 5.4 Implement product editing form.
