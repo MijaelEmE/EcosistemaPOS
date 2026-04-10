@@ -38,3 +38,10 @@
 - [x] 6.2 Create `dashboard/src/components/products/ProductList.tsx` table component with search and filters.
 - [x] 6.3 Create `dashboard/src/app/(dashboard)/products/page.tsx` main view.
 - [x] 6.4 Implement 'Slide-over' panel (side panel) for the product form in the list view.
+
+## Phase 7: Testing & Verification
+
+- [x] 7.1 Write unit tests for `ProductCommandHandler` in `backend/internal/usecase/command_handler/product_handler_test.go`.
+- [x] 7.2 Write unit tests for projection logic in `backend/internal/usecase/projection_worker/product_projection_test.go`.
+- [x] 7.3 Create a verification script or documentation on how to verify the full flow.
+
