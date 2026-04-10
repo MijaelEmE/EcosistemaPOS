@@ -27,7 +27,14 @@
 ## Phase 5: Frontend
 
 - [x] 5.1 Initialize Next.js in `/dashboard`.
-- [ ] 5.2 Implement product listing page.
-- [ ] 5.3 Implement product creation form.
-- [ ] 5.4 Implement product editing form.
+- [x] 5.2 Implement product listing page. (Moved to Phase 6)
+- [x] 5.3 Implement product creation form. (Moved to Phase 6)
+- [x] 5.4 Implement product editing form. (Moved to Phase 6)
 - [x] 5.5 Define Product interfaces and React Query hooks.
+
+## Phase 6: Frontend Implementation
+
+- [x] 6.1 Create `dashboard/src/components/products/ProductForm.tsx` using `react-hook-form` and Tailwind CSS.
+- [x] 6.2 Create `dashboard/src/components/products/ProductList.tsx` table component with search and filters.
+- [x] 6.3 Create `dashboard/src/app/(dashboard)/products/page.tsx` main view.
+- [x] 6.4 Implement 'Slide-over' panel (side panel) for the product form in the list view.
