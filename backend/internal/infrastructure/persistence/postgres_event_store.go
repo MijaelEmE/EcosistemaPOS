@@ -72,7 +72,7 @@ func (s *PostgresEventStore) appendWithQueryer(ctx context.Context, q queryer, s
 }
 
 // AppendBatch adds multiple sets of events to different streams in a single transaction
-func (s *PostgresEventStore) AppendBatch(ctx context.Context, batch []StreamBatch) error {
+func (s *PostgresEventStore) AppendBatch(ctx context.Context, batch []repository.StreamBatch) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -86,13 +86,6 @@ func (s *PostgresEventStore) AppendBatch(ctx context.Context, batch []StreamBatc
 	}
 
 	return tx.Commit()
-}
-
-// StreamBatch represents a batch of events for a specific stream
-type StreamBatch struct {
-	StreamID        uuid.UUID
-	ExpectedVersion int
-	Events          []event.Envelope
 }
 
 // Load retrieves all events for a stream

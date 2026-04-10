@@ -5,8 +5,10 @@ import '../repository/sale_repository.dart';
 class SyncService {
   final SaleRepository repository;
   final String baseUrl;
+  final http.Client _client;
 
-  SyncService(this.repository, {required this.baseUrl});
+  SyncService(this.repository, {required this.baseUrl, http.Client? client}) 
+    : _client = client ?? http.Client();
 
   Future<void> syncPendingEvents() async {
     final unsynced = await repository.getUnsyncedEvents();
@@ -24,7 +26,7 @@ class SyncService {
     }).toList();
 
     try {
-      final response = await http.post(
+      final response = await _client.post(
         Uri.parse('$baseUrl/api/v1/sync/push'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(envelopes),

@@ -16,3 +16,15 @@
 - [x] 3.2 Create `SaleRepository` to handle local event persistence and reactive projection updates.
 - [x] 3.3 Implement `SaleBloc` using `flutter_bloc` to manage UI state and trigger local persistence.
 - [x] 3.4 Create `SyncService` in `pos_flutter/lib/data/sync/sync_service.dart` to identify unsynced events and push them to the backend.
+
+## Phase 4: Testing & Verification
+
+- [x] 4.1 Implement Backend Test for `PostgresEventStore` to verify Optimistic Concurrency Control (OCC).
+- [x] 4.2 Implement Frontend Test for `SaleBloc` to verify immediate local state update.
+- [x] 4.3 Implement an integration test script (`tests/integration/sync_test.go`) to verify the full sync flow.
+- [x] 4.4 Implement a test for the `SyncService` in Flutter handling a 409 Conflict response.
+
+## Phase 5: Documentation & Cleanup
+
+- [x] 5.1 Document the Event Sourcing and Sync Protocol in 'docs/sync-protocol.md'. Include JSON examples of events and the OCC logic.
+- [x] 5.2 Clean up any remaining mock data or temporary comments across 'backend/' and 'pos_flutter/'.
