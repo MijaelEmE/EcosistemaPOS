@@ -41,14 +41,14 @@ func main() {
 	// Initialize use cases
 	saleHandler := command_handler.NewSaleHandler(eventStore)
 	pushHandler := sync_handler.NewPushHandler(eventStore)
-	_ = command_handler.NewProductHandler(eventStore, productRepo) // Initialized but not used yet in API
+	productHandler := command_handler.NewProductHandler(eventStore, productRepo)
 
 	// Initialize and start projection worker
 	productProjectionWorker := projection_worker.NewProductProjectionWorker(eventStore, productRepo, checkpointRepo)
 	go productProjectionWorker.Start(ctx)
 
 	// Setup router
-	router := api.SetupRouter(saleHandler, pushHandler)
+	router := api.SetupRouter(saleHandler, pushHandler, productHandler, productRepo)
 
 	// Start server
 	port := os.Getenv("PORT")

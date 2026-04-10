@@ -21,8 +21,8 @@
 
 ## Phase 4: API
 
-- [ ] 4.1 Implement API Handlers in `backend/internal/infrastructure/api/product_handlers.go`.
-- [ ] 4.2 Add product routes to `backend/internal/infrastructure/api/router.go`.
+- [x] 4.1 Implement API Handlers in `backend/internal/infrastructure/api/product_handlers.go`.
+- [x] 4.2 Add product routes to `backend/internal/infrastructure/api/router.go`.
 
 ## Phase 5: Frontend
 

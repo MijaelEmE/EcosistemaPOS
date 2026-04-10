@@ -46,6 +46,28 @@ func (r *PostgresProductRepository) GetByID(ctx context.Context, id uuid.UUID) (
 	return &p, nil
 }
 
+// GetAll retrieves all products from the read model
+func (r *PostgresProductRepository) GetAll(ctx context.Context) ([]*repository.ProductReadModel, error) {
+	rows, err := r.db.QueryContext(ctx, "SELECT id, name, sku, price, category, stock_quantity FROM products")
+	if err != nil {
+		return nil, fmt.Errorf("querying products: %w", err)
+	}
+	defer rows.Close()
+
+	var products []*repository.ProductReadModel
+	for rows.Next() {
+		var p repository.ProductReadModel
+		if err := rows.Scan(&p.ID, &p.Name, &p.SKU, &p.PriceCents, &p.Category, &p.StockQuantity); err != nil {
+			return nil, fmt.Errorf("scanning product row: %w", err)
+		}
+		products = append(products, &p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterating product rows: %w", err)
+	}
+	return products, nil
+}
+
 // Upsert inserts or updates a product in the read model
 func (r *PostgresProductRepository) Upsert(ctx context.Context, p *repository.ProductReadModel) error {
 	_, err := r.db.ExecContext(ctx,

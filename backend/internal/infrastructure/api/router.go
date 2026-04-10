@@ -1,13 +1,19 @@
 package api
 
 import (
+	"github.com/ecosistema-pos/backend/internal/domain/repository"
 	"github.com/ecosistema-pos/backend/internal/usecase/command_handler"
 	"github.com/ecosistema-pos/backend/internal/usecase/sync_handler"
 	"github.com/gin-gonic/gin"
 )
 
 // SetupRouter configures the Gin router with all routes and handlers
-func SetupRouter(saleHandler *command_handler.SaleHandler, pushHandler *sync_handler.PushHandler) *gin.Engine {
+func SetupRouter(
+	saleHandler *command_handler.SaleHandler,
+	pushHandler *sync_handler.PushHandler,
+	productHandler *command_handler.ProductHandler,
+	productRepo repository.ProductRepository,
+) *gin.Engine {
 	r := gin.Default()
 
 	v1 := r.Group("/api/v1")
@@ -20,6 +26,14 @@ func SetupRouter(saleHandler *command_handler.SaleHandler, pushHandler *sync_han
 		sync := v1.Group("/sync")
 		{
 			sync.POST("/push", SyncPushHandler(pushHandler))
+		}
+
+		products := v1.Group("/products")
+		{
+			products.POST("", CreateProductHandler(productHandler))
+			products.GET("", GetProductsHandler(productRepo))
+			products.GET("/:id", GetProductByIDHandler(productRepo))
+			products.PUT("/:id", UpdateProductHandler(productHandler))
 		}
 	}
 
