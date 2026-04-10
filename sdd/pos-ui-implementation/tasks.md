@@ -14,17 +14,18 @@
 - [x] 2.6 Create `pos_flutter/lib/logic/product_bloc.dart` to manage catalog state (searching, filtering) using `ProductRepository`.
 
 ## UI Components
-- [ ] 3.1 Create `pos_flutter/lib/ui/pos/widgets/product_card.dart`: Optimized grid item showing product info and stock; handles tap to add.
-- [ ] 3.2 Create `pos_flutter/lib/ui/pos/widgets/cart_item_tile.dart`: List item with quantity increment/decrement and price details.
-- [ ] 3.3 Create `pos_flutter/lib/ui/pos/widgets/payment_selector.dart`: Interface for choosing payment method (Cash, Card, Wallet).
-- [ ] 3.4 Create `pos_flutter/lib/ui/pos/widgets/total_summary_card.dart`: Reactive display of subtotal, taxes, and final total.
-- [ ] 3.5 Create `pos_flutter/lib/ui/pos/widgets/product_grid.dart`: GridView builder for the product catalog with search integration.
+- [x] 3.1 Create `pos_flutter/lib/ui/pos/widgets/product_card.dart`: Optimized grid item showing product info and stock; handles tap to add.
+- [x] 3.2 Create `pos_flutter/lib/ui/pos/widgets/cart_item_tile.dart`: List item with quantity increment/decrement and price details.
+- [x] 3.3 Create `pos_flutter/lib/ui/pos/widgets/payment_selector.dart`: Interface for choosing payment method (Cash, Card, Wallet).
+- [x] 3.4 Create `pos_flutter/lib/ui/pos/widgets/total_summary_card.dart`: Reactive display of subtotal, taxes, and final total.
+- [x] 3.5 Create `pos_flutter/lib/ui/pos/widgets/product_grid.dart`: GridView builder for the product catalog with search integration.
 
 ## Views
-- [ ] 4.1 Implement `pos_flutter/lib/ui/pos/layout/pos_tablet_view.dart`: Split-screen layout (Left: Catalog, Right: Cart Summary).
-- [ ] 4.2 Implement `pos_flutter/lib/ui/pos/layout/pos_mobile_view.dart`: Single column catalog with a bottom bar for cart summary and sheet.
-- [ ] 4.3 Create `pos_flutter/lib/ui/pos/pos_screen.dart`: Entry point using `LayoutBuilder` to toggle between Tablet and Mobile views.
-- [ ] 4.4 Integrate `BlocProvider` and `BlocBuilder` in `PosScreen` to connect `SaleBloc` and `ProductBloc`.
+- [x] 4.1 Implement `pos_flutter/lib/ui/pos/layout/pos_tablet_view.dart`: Split-screen layout (Left: Catalog, Right: Cart Summary).
+- [x] 4.2 Implement `pos_flutter/lib/ui/pos/layout/pos_mobile_view.dart`: Single column catalog with a bottom bar for cart summary and sheet.
+- [x] 4.3 Create `pos_flutter/lib/ui/pos/pos_screen.dart`: Entry point using `LayoutBuilder` to toggle between Tablet and Mobile views.
+- [x] 4.4 Integrate `BlocProvider` and `BlocBuilder` in `PosScreen` to connect `SaleBloc` and `ProductBloc`.
+
 
 ## Testing / Verification
 - [ ] 5.1 Unit tests for `SaleBloc`: Verify financial math (Scenario 2.1 - 2.4 in Spec).
