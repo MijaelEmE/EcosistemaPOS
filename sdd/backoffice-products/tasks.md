@@ -26,7 +26,8 @@
 
 ## Phase 5: Frontend
 
-- [ ] 5.1 Initialize Next.js in `/dashboard`.
+- [x] 5.1 Initialize Next.js in `/dashboard`.
 - [ ] 5.2 Implement product listing page.
 - [ ] 5.3 Implement product creation form.
 - [ ] 5.4 Implement product editing form.
+- [x] 5.5 Define Product interfaces and React Query hooks.

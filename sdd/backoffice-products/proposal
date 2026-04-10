@@ -1,0 +1,70 @@
+## Proposal: backoffice-products
+
+### 1. Intent
+Provide a management interface for products in the EcosistemaPOS, adhering to the Event Sourcing and CQRS patterns established in the core.
+
+### 2. Scope
+- **Domain (Backend)**:
+  - Command: `CreateProduct` (ID, SKU, Name, Price).
+  - Command: `UpdateProduct` (ID, SKU, Name, Price).
+  - Event: `ProductCreated` (ID, SKU, Name, Price).
+  - Event: `ProductUpdated` (ID, SKU, Name, Price).
+- **Read Model**:
+  - PostgreSQL table `products` with columns: `id`, `sku`, `name`, `price_cents`, `created_at`, `updated_at`.
+- **Projection**:
+  - Asynchronous worker polling the `events` table every 1 second.
+- **API**:
+  - `POST /api/v1/commands/create-product`: Trigger `CreateProduct`.
+  - `POST /api/v1/commands/update-product`: Trigger `UpdateProduct`.
+  - `GET /api/v1/products`: Query the read model list.
+  - `GET /api/v1/products/:id`: Query a single product.
+- **Frontend**:
+  - Next.js application in `dashboard/` directory.
+  - CRUD operations (List, Create, Edit) using the new API.
+
+### 3. Proposed Changes
+
+#### Backend (Go)
+1. **Commands & Events**:
+   - Define `CreateProduct` and `UpdateProduct` structs in `internal/domain/command/product.go`.
+   - Define `ProductCreated` and `ProductUpdated` structs in `internal/domain/event/product.go`.
+2. **Command Handler**:
+   - Implement `ProductHandler` in `internal/usecase/command_handler/product_handler.go`.
+3. **Read Model**:
+   - Create `products` table in `init.sql`.
+   - Create `checkpoints` table in `init.sql`.
+4. **Projection Worker**:
+   - Implement a simple polling worker in `internal/infrastructure/projection/worker.go`.
+5. **API**:
+   - Add routes and handlers in `internal/infrastructure/api/`.
+
+#### Frontend (Next.js)
+1. Initialize Next.js in `/dashboard`.
+2. Implement `layout.tsx` with sidebar navigation.
+3. Implement `page.tsx` for product listing.
+4. Implement `new/page.tsx` for product creation.
+5. Implement `[id]/edit/page.tsx` for product editing.
+
+### 4. Projection Strategy: Asynchronous Polling
+We will implement a worker that performs the following loop:
+1. SELECT last checkpoint from `checkpoints` for "products_projection".
+2. SELECT events from `events` where `id > checkpoint` ORDER BY `id` ASC LIMIT 100.
+3. For each event:
+   - If `type == "ProductCreated"`, INSERT into `products`.
+   - If `type == "ProductUpdated"`, UPDATE `products` SET sku, name, price, updated_at.
+   - Update checkpoint in `checkpoints` table.
+4. Sleep for 1s.
+
+### 5. UI Layout
+- **Dashboard**: Simple summary (Total Products, Total Sales).
+- **Products Table**:
+  | SKU | Name | Price | Created At | Actions |
+  |-----|------|-------|------------|---------|
+  | P001| Coke | $1.50 | 2026-04-09 | [Edit]  |
+- **Creation Form**: Vertical layout with SKU, Name, and Price (formatted as currency).
+
+### 6. Success Criteria
+- Sending a `CreateProduct` command results in a `ProductCreated` event in the database.
+- The `products` table is updated within 2 seconds of the event being persisted.
+- The Dashboard UI correctly lists all products from the read model.
+- New products can be added through the UI.

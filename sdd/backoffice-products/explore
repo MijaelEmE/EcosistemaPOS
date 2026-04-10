@@ -1,0 +1,55 @@
+## Exploration: backoffice-products
+
+### Current State
+The system implements a basic Event Sourcing architecture in Go.
+- `backend/internal/domain/event/envelope.go` defines the event envelope.
+- `backend/internal/infrastructure/persistence/postgres_event_store.go` handles event persistence with OCC.
+- No backend projections (read models) are currently implemented.
+- No frontend for backoffice management exists yet.
+
+### Affected Areas
+- `backend/internal/domain/command/product.go` — New domain commands.
+- `backend/internal/domain/event/product.go` — New domain events.
+- `backend/internal/usecase/command_handler/product_handler.go` — Command handling logic.
+- `backend/internal/infrastructure/persistence/product_repository.go` — Read model persistence.
+- `backend/internal/infrastructure/projection/worker.go` — Asynchronous projection engine.
+- `dashboard/` — New Next.js application.
+
+### Approaches for Projection Update
+
+| Approach | Pros | Cons | Effort |
+|----------|------|------|--------|
+| **Synchronous** | Strong consistency, easy implementation. | Couples write and read paths, impacts performance. | Low |
+| **Asynchronous (Polling)** | Decoupled, scalable, easy to rebuild. | Eventual consistency, requires checkpoint management. | Medium |
+| **Asynchronous (Listen/Notify)** | Low latency, decoupled. | More complex (PostgreSQL NOTIFY/LISTEN), might miss events on disconnect. | High |
+
+### Recommendation
+**Asynchronous (Polling)**. This approach is standard for CQRS/ES architectures. It allows the system to remain responsive even if projection updates take time. We will use a `checkpoints` table to track the last processed event ID.
+
+### UI Layout Proposal
+The Product Management Dashboard will follow a clean, functional design:
+1. **Sidebar**: Navigation with "Dashboard", "Products", "Sales", "Settings".
+2. **Product List (`/products`)**:
+   - Header with search and "Add Product" button.
+   - DataTable: Columns [SKU, Name, Price, Stock, Actions].
+   - Pagination.
+3. **Product Form (`/products/new`, `/products/[id]`)**:
+   - Fields: Name (text), SKU (text), Price (number/cents), Category (select).
+   - Validation: SKU must be unique, Name required, Price > 0.
+
+### API Contracts
+
+#### Commands (Write Side)
+- `POST /api/v1/products`
+  - Body: `{ "sku": "string", "name": "string", "price_cents": 1500 }`
+  - Returns: `202 Accepted` with `Location` header or `{ "product_id": "uuid" }`.
+
+#### Queries (Read Side)
+- `GET /api/v1/products`
+  - Query params: `q`, `page`, `limit`.
+  - Returns: `{ "items": [...], "total": 123 }`.
+- `GET /api/v1/products/:id`
+  - Returns: `{ "id": "uuid", "sku": "string", "name": "string", "price_cents": 1500 }`.
+
+### Ready for Proposal
+Yes.
