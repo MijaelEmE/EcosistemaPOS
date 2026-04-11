@@ -19,10 +19,19 @@ class SaleState {
   int get subtotalCents =>
       items.fold(0, (sum, item) => sum + item.subtotalCents);
 
-  // Tax is 10%
-  int get taxCents => (subtotalCents * 0.10).round();
+  int get grossSubtotalCents =>
+      items.fold(0, (sum, item) => sum + item.grossSubtotalCents);
 
-  int get totalCents => subtotalCents + taxCents;
+  int get totalDiscountCents =>
+      items.fold(0, (sum, item) => sum + item.discountCents);
+
+  // Tax is 10% of gross subtotal
+  int get taxCents => (grossSubtotalCents * 0.10).round();
+
+  int get totalCents => grossSubtotalCents + taxCents - totalDiscountCents;
+
+  int get remainingBalanceCents =>
+      totalCents; // Will implement partial payments if needed
 
   SaleState copyWith({
     List<CartItem>? items,

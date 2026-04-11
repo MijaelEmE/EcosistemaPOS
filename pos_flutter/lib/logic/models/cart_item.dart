@@ -15,6 +15,8 @@ class CartItem {
 
   int get subtotalCents => (priceCents * quantity) - discountCents;
 
+  int get grossSubtotalCents => priceCents * quantity;
+
   CartItem copyWith({
     String? productId,
     String? name,

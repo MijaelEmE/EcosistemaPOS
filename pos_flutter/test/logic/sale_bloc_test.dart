@@ -40,7 +40,58 @@ void main() {
     saleBloc.close();
   });
 
-  group('SaleBloc', () {
+  group('SaleBloc - Financial Math (Phase 5.1)', () {
+    test('Scenario 2.1: Subtotal calculation', () {
+      final soda = CartItem(
+        productId: 'soda',
+        name: 'Soda',
+        priceCents: 150,
+        quantity: 2,
+      );
+      final bread = CartItem(
+        productId: 'bread',
+        name: 'Bread',
+        priceCents: 200,
+        quantity: 1,
+      );
+
+      final state = SaleState(items: [soda, bread]);
+
+      expect(state.grossSubtotalCents, 500);
+    });
+
+    test('Scenario 2.2: Taxes calculation', () {
+      final state = SaleState(items: [
+        CartItem(productId: 'item', name: 'Item', priceCents: 500, quantity: 1)
+      ]);
+
+      expect(state.grossSubtotalCents, 500);
+      expect(state.taxCents, 50);
+    });
+
+    test('Scenario 2.3: Total calculation', () {
+      final item = CartItem(
+        productId: 'item',
+        name: 'Item',
+        priceCents: 500,
+        quantity: 1,
+        discountCents: 100,
+      );
+
+      final state = SaleState(items: [item]);
+
+      // Gross Subtotal: 500
+      // Tax (10%): 50
+      // Discount: 100
+      // Total: 500 + 50 - 100 = 450
+      expect(state.grossSubtotalCents, 500);
+      expect(state.taxCents, 50);
+      expect(state.totalDiscountCents, 100);
+      expect(state.totalCents, 450);
+    });
+  });
+
+  group('SaleBloc - State Transitions (Phase 5.2)', () {
     final item = CartItem(
       productId: 'prod-1',
       name: 'Test Product',
@@ -49,17 +100,17 @@ void main() {
     );
 
     blocTest<SaleBloc, SaleState>(
-      'adds item to cart',
+      'Scenario 3.1: Draft to Checkout',
       build: () => saleBloc,
-      act: (bloc) => bloc.add(AddItem(item)),
+      seed: () => SaleState(items: [item], status: SaleStatus.draft),
+      act: (bloc) => bloc.add(StartCheckout()),
       expect: () => [
-        predicate<SaleState>((state) =>
-            state.items.length == 1 && state.items.first.productId == 'prod-1'),
+        predicate<SaleState>((state) => state.status == SaleStatus.checkout),
       ],
     );
 
     blocTest<SaleBloc, SaleState>(
-      'completes sale successfully',
+      'Scenario 3.2: Checkout to Completed (via ConfirmPayment)',
       build: () {
         when(() => repository.createSale(any(), any()))
             .thenAnswer((_) async => Future.value());
@@ -75,6 +126,22 @@ void main() {
       verify: (_) {
         verify(() => repository.createSale(any(), any())).called(1);
       },
+    );
+
+    blocTest<SaleBloc, SaleState>(
+      'Scenario 3.3: Processing/Failure transition (simulate error)',
+      build: () {
+        when(() => repository.createSale(any(), any()))
+            .thenThrow(Exception('DB Error'));
+        return saleBloc;
+      },
+      seed: () => SaleState(items: [item], status: SaleStatus.checkout),
+      act: (bloc) => bloc.add(ConfirmPayment(PaymentMethod.card)),
+      expect: () => [
+        predicate<SaleState>((state) =>
+            state.status == SaleStatus.failure &&
+            state.error!.contains('DB Error')),
+      ],
     );
   });
 }

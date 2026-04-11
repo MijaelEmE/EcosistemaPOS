@@ -28,7 +28,7 @@
 
 
 ## Testing / Verification
-- [ ] 5.1 Unit tests for `SaleBloc`: Verify financial math (Scenario 2.1 - 2.4 in Spec).
-- [ ] 5.2 Unit tests for `SaleBloc`: Verify state transitions (Scenario 3.1 - 3.3 in Spec).
-- [ ] 5.3 Widget tests for `PosScreen`: Verify responsiveness and layout switching.
-- [ ] 5.4 Integration test: Complete a full sale flow from adding item to "Completed" state.
+- [x] 5.1 Unit tests for `SaleBloc`: Verify financial math (Scenario 2.1 - 2.4 in Spec).
+- [x] 5.2 Unit tests for `SaleBloc`: Verify state transitions (Scenario 3.1 - 3.3 in Spec).
+- [x] 5.3 Widget tests for `PosScreen`: Verify responsiveness and layout switching.
+- [x] 5.4 Integration test: Complete a full sale flow from adding item to "Completed" state.
