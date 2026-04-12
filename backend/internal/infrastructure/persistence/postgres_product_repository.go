@@ -54,7 +54,7 @@ func (r *PostgresProductRepository) GetAll(ctx context.Context) ([]*repository.P
 	}
 	defer rows.Close()
 
-	var products []*repository.ProductReadModel
+	products := make([]*repository.ProductReadModel, 0)
 	for rows.Next() {
 		var p repository.ProductReadModel
 		if err := rows.Scan(&p.ID, &p.Name, &p.SKU, &p.PriceCents, &p.Category, &p.StockQuantity); err != nil {

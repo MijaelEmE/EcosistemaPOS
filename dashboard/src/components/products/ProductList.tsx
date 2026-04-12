@@ -7,10 +7,10 @@ interface ProductListProps {
   onEdit: (product: Product) => void;
 }
 
-export default function ProductList({ products, onEdit }: ProductListProps) {
+export default function ProductList({ products = [], onEdit }: ProductListProps) {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredProducts = products.filter((product) =>
+  const filteredProducts = (products || []).filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     product.sku.toLowerCase().includes(searchTerm.toLowerCase())
   );
