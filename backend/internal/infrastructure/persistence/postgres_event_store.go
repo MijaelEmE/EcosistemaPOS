@@ -125,10 +125,12 @@ func (s *PostgresEventStore) scanEvents(rows *sql.Rows) ([]event.Envelope, error
 	var events []event.Envelope
 	for rows.Next() {
 		var e event.Envelope
-		err := rows.Scan(&e.ID, &e.SequenceID, &e.StreamID, &e.Version, &e.Type, &e.Payload, &e.Metadata, &e.CreatedAt)
+		var metadata []byte
+		err := rows.Scan(&e.ID, &e.SequenceID, &e.StreamID, &e.Version, &e.Type, &e.Payload, &metadata, &e.CreatedAt)
 		if err != nil {
 			return nil, err
 		}
+		e.Metadata = metadata
 		events = append(events, e)
 	}
 
