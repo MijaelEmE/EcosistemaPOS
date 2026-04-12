@@ -1,0 +1,81 @@
+# POS UI Specification
+
+## Purpose
+Define the technical requirements, business logic, and reactive behavior for the POS user interface, ensuring a consistent and reliable checkout experience.
+
+## 1. UI Models
+
+### CartItem
+The system MUST define a `CartItem` model to represent products in the active sale.
+- **productId**: UUID (MUST match `id` in Drift `products` table)
+- **name**: String (Snapshot of product name at time of addition)
+- **price**: int (Price in cents)
+- **quantity**: int (Positive integer)
+- **discount**: int (Discount in cents per unit)
+
+### PaymentMethod
+The system MUST define a `PaymentMethod` model for processing transactions.
+- **type**: Enum (CASH, CREDIT_CARD, DEBIT_CARD, DIGITAL_WALLET)
+- **amount**: int (Amount in cents)
+
+## 2. Business Rules
+
+### Requirement: Calculate Cart Financials
+The system SHALL automatically calculate the financial state of the cart whenever items or payments change.
+
+#### Scenario: Subtotal calculation
+- GIVEN a cart with 2 items: "Soda" ($1.50 x 2) and "Bread" ($2.00 x 1)
+- WHEN the subtotal is calculated
+- THEN the result MUST be $5.00 (500 cents)
+
+#### Scenario: Taxes calculation
+- GIVEN a subtotal of $5.00 and a tax rate of 10%
+- WHEN taxes are calculated
+- THEN the result MUST be $0.50 (50 cents)
+
+#### Scenario: Total calculation
+- GIVEN a subtotal of $5.00, taxes of $0.50, and a discount of $1.00
+- WHEN the total is calculated
+- THEN the result MUST be $4.50 (450 cents)
+
+#### Scenario: Remaining balance calculation
+- GIVEN a total of $10.00 and a payment of $7.00
+- WHEN the remaining balance is calculated
+- THEN the result MUST be $3.00 (300 cents)
+
+## 3. Sale State Machine
+
+### Requirement: Manage Sale Transitions
+The system MUST enforce valid transitions between sale states.
+
+#### Scenario: Draft to Checkout
+- GIVEN a sale in `Draft` state with at least one item
+- WHEN the user initiates the checkout process
+- THEN the sale state MUST transition to `Checkout`
+- AND the cart contents MUST become read-only
+
+#### Scenario: Checkout to Processing
+- GIVEN a sale in `Checkout` state where `RemainingBalance == 0`
+- WHEN the user confirms the sale
+- THEN the sale state MUST transition to `Processing`
+
+#### Scenario: Processing to Completed
+- GIVEN a sale in `Processing` state
+- WHEN the transaction is successfully recorded in the local database
+- THEN the sale state MUST transition to `Completed`
+
+## 4. Reactive Behavior
+
+### Requirement: React to Product Database Changes
+The system MUST update the active UI based on real-time changes in the Drift `products` table.
+
+#### Scenario: Price update in active cart
+- GIVEN an active cart containing "Soda" at $1.50
+- WHEN the price of "Soda" is updated to $2.00 in the `products` table
+- THEN the UI MUST reflect the new price in the cart automatically
+- AND recalculate all totals.
+
+#### Scenario: Stock depletion
+- GIVEN a product "Bread" with 0 stock in the `products` table
+- WHEN the product catalog is displayed
+- THEN the "Add to cart" action for "Bread" MUST be disabled.
