@@ -22,6 +22,7 @@ void main() async {
   // 3. Inicializar Sync Service
   final syncService = SyncService(
     saleRepository,
+    productRepository,
     baseUrl: 'http://localhost:8080',
     client: http.Client(),
   );

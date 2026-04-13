@@ -1,23 +1,75 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../local/db.dart';
+import '../repository/product_repository.dart';
 import '../repository/sale_repository.dart';
 
 class SyncService {
   final SaleRepository repository;
+  final ProductRepository productRepository;
   final String baseUrl;
   final http.Client _client;
 
-  SyncService(this.repository, {required this.baseUrl, http.Client? client})
+  SyncService(this.repository, this.productRepository,
+      {required this.baseUrl, http.Client? client})
       : _client = client ?? http.Client();
 
   void startSync() {
     // Polling cada 30 segundos
     Timer.periodic(const Duration(seconds: 30), (timer) {
       syncPendingEvents();
+      pullProducts();
     });
     // Primera ejecución inmediata
     syncPendingEvents();
+    pullProducts();
+  }
+
+  Future<void> pullProducts() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final lastSync = prefs.getString('last_product_sync');
+
+      final queryParams = <String, String>{};
+      if (lastSync != null) {
+        queryParams['since'] = lastSync;
+      }
+
+      final url = Uri.parse('$baseUrl/api/v1/products').replace(
+        queryParameters: queryParams.isEmpty ? null : queryParams,
+      );
+
+      final response = await _client.get(url);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+        if (data.isNotEmpty) {
+          final products = data.map((json) {
+            return Product(
+              id: json['id'],
+              sku: json['sku'],
+              name: json['name'],
+              priceCents: json['price_cents'],
+              category: json['category'] ?? 'General',
+              stockQuantity: json['stock_quantity'],
+            );
+          }).toList();
+
+          await productRepository.upsertProducts(products);
+        }
+
+        // RFC3339 / ISO 8601
+        final now = DateTime.now().toUtc().toIso8601String();
+        await prefs.setString('last_product_sync', now);
+      } else {
+        print(
+            'Failed to pull products: ${response.statusCode} - ${response.body}');
+      }
+    } catch (e) {
+      print('Error pulling products: $e');
+    }
   }
 
   Future<void> syncPendingEvents() async {

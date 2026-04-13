@@ -20,13 +20,13 @@ Incremental synchronization of products between Backend and POS.
 
 ## Phase 3: Sync Logic
 
-- [ ] 3.1 Add `shared_preferences: ^2.2.2` to `pos_flutter/pubspec.yaml` and run `flutter pub get`.
-- [ ] 3.2 Implement `pullProducts()` in `pos_flutter/lib/data/sync/sync_service.dart`:
+- [x] 3.1 Add `shared_preferences: ^2.2.2` to `pos_flutter/pubspec.yaml` and run `flutter pub get`.
+- [x] 3.2 Implement `pullProducts()` in `pos_flutter/lib/data/sync/sync_service.dart`:
     - Fetch `last_product_sync` from `SharedPreferences`.
     - Fetch updated products from backend using the `since` parameter.
     - Upsert products into local DB.
     - Update `last_product_sync` with the current time.
-- [ ] 3.3 Add unit tests for `SyncService.pullProducts` in `pos_flutter/test/data/sync/sync_service_test.dart` using mocks for the API client and `SharedPreferences`.
+- [x] 3.3 Add unit tests for `SyncService.pullProducts` in `pos_flutter/test/data/sync/sync_service_test.dart` using mocks for the API client and `SharedPreferences`.
 
 ## Phase 4: Verification
 
