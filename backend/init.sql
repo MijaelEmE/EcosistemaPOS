@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS events (
 
 CREATE INDEX IF NOT EXISTS idx_events_stream_id ON events(stream_id);
 CREATE INDEX IF NOT EXISTS idx_events_sequence_id ON events(sequence_id);
+CREATE INDEX IF NOT EXISTS idx_events_shift_id ON events ((payload->>'shift_id')) WHERE type = 'SaleCreated';
 
 CREATE TABLE IF NOT EXISTS products (
     id UUID PRIMARY KEY,
@@ -27,4 +28,15 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS projection_checkpoints (
     worker_name VARCHAR(100) PRIMARY KEY,
     last_sequence_id BIGINT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS shifts (
+    id UUID PRIMARY KEY,
+    status VARCHAR(20) NOT NULL, -- OPEN, CLOSED
+    initial_balance INTEGER NOT NULL,
+    final_balance INTEGER,
+    start_time TIMESTAMP WITH TIME ZONE NOT NULL,
+    end_time TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );

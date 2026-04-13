@@ -31,16 +31,26 @@ func (h *SaleHandler) HandleCreateSale(ctx context.Context, cmd command.CreateSa
 	// Prepare event payload
 	saleCreated := event.SaleCreated{
 		SaleID:     cmd.SaleID,
+		ShiftID:    cmd.ShiftID,
 		CustomerID: cmd.CustomerID,
 		TotalCents: cmd.TotalCents,
 		Items:      make([]event.SaleItem, 0, len(cmd.Items)),
+		Payments:   make([]event.Payment, 0, len(cmd.Payments)),
 	}
-	
+
 	for _, item := range cmd.Items {
 		saleCreated.Items = append(saleCreated.Items, event.SaleItem{
 			ProductID:  item.ProductID,
 			Quantity:   item.Quantity,
 			PriceCents: item.PriceCents,
+		})
+	}
+
+	for _, p := range cmd.Payments {
+		saleCreated.Payments = append(saleCreated.Payments, event.Payment{
+			Method:      p.Method,
+			AmountCents: p.AmountCents,
+			Reference:   p.Reference,
 		})
 	}
 

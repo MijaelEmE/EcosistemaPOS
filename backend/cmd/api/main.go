@@ -37,18 +37,23 @@ func main() {
 	eventStore := persistence.NewPostgresEventStore(db)
 	productRepo := persistence.NewPostgresProductRepository(db)
 	checkpointRepo := persistence.NewPostgresCheckpointRepository(db)
+	shiftRepo := persistence.NewPostgresShiftRepository(db)
 
 	// Initialize use cases
 	saleHandler := command_handler.NewSaleHandler(eventStore)
 	pushHandler := sync_handler.NewPushHandler(eventStore)
 	productHandler := command_handler.NewProductHandler(eventStore, productRepo)
+	shiftHandler := command_handler.NewShiftHandler(eventStore, shiftRepo)
 
-	// Initialize and start projection worker
+	// Initialize and start projection workers
 	productProjectionWorker := projection_worker.NewProductProjectionWorker(eventStore, productRepo, checkpointRepo)
 	go productProjectionWorker.Start(ctx)
 
+	shiftProjectionWorker := projection_worker.NewShiftProjectionWorker(eventStore, shiftRepo, checkpointRepo)
+	go shiftProjectionWorker.Start(ctx)
+
 	// Setup router
-	router := api.SetupRouter(saleHandler, pushHandler, productHandler, productRepo)
+	router := api.SetupRouter(saleHandler, pushHandler, productHandler, productRepo, shiftHandler, shiftRepo)
 
 	// Start server
 	port := os.Getenv("PORT")

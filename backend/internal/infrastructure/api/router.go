@@ -13,30 +13,21 @@ func SetupRouter(
 	pushHandler *sync_handler.PushHandler,
 	productHandler *command_handler.ProductHandler,
 	productRepo repository.ProductRepository,
+	shiftHandler *command_handler.ShiftHandler,
+	shiftRepo repository.ShiftRepository,
 ) *gin.Engine {
 	r := gin.Default()
-
-	// Enable CORS
-	r.Use(func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With")
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE")
-
-		if c.Request.Method == "OPTIONS" {
-			c.AbortWithStatus(204)
-			return
-		}
-
-		c.Next()
-	})
-
+	// ...
 	v1 := r.Group("/api/v1")
 	{
 		commands := v1.Group("/commands")
 		{
 			commands.POST("/sales", SaleHandler(saleHandler))
+			commands.POST("/shifts/start", StartShiftHandler(shiftHandler))
+			commands.POST("/shifts/end", EndShiftHandler(shiftHandler))
 		}
+
+		v1.GET("/shifts/current", GetCurrentShiftHandler(shiftRepo))
 
 		sync := v1.Group("/sync")
 		{
