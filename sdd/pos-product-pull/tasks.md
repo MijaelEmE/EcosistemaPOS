@@ -30,5 +30,5 @@ Incremental synchronization of products between Backend and POS.
 
 ## Phase 4: Verification
 
-- [ ] 4.1 Perform an end-to-end manual test: create a product in the backend, sync the POS, update the product in the backend, and sync again to verify the update.
-- [ ] 4.2 Verify that the `category` field is correctly populated in the Flutter app.
+- [x] 4.1 Perform an end-to-end manual test: create a product in the backend, sync the POS, update the product in the backend, and sync again to verify the update.
+- [x] 4.2 Verify that the `category` field is correctly populated in the Flutter app.
