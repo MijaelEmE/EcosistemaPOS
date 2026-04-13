@@ -3,6 +3,7 @@ package api
 import (
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/ecosistema-pos/backend/internal/domain/command"
 	"github.com/ecosistema-pos/backend/internal/domain/repository"
@@ -37,7 +38,18 @@ func CreateProductHandler(h *command_handler.ProductHandler) gin.HandlerFunc {
 // GetProductsHandler handles GET requests to list products
 func GetProductsHandler(repo repository.ProductRepository) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		products, err := repo.GetAll(c.Request.Context())
+		var since *time.Time
+		sinceStr := c.Query("since")
+		if sinceStr != "" {
+			t, err := time.Parse(time.RFC3339, sinceStr)
+			if err != nil {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "invalid since format, use RFC3339"})
+				return
+			}
+			since = &t
+		}
+
+		products, err := repo.GetAll(c.Request.Context(), since)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return

@@ -486,6 +486,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   late final GeneratedColumn<int> priceCents = GeneratedColumn<int>(
       'price_cents', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _categoryMeta =
+      const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+      'category', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
   static const VerificationMeta _stockQuantityMeta =
       const VerificationMeta('stockQuantity');
   @override
@@ -494,7 +500,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       type: DriftSqlType.int, requiredDuringInsert: true);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, sku, name, priceCents, stockQuantity];
+      [id, sku, name, priceCents, category, stockQuantity];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -530,6 +536,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     } else if (isInserting) {
       context.missing(_priceCentsMeta);
     }
+    if (data.containsKey('category')) {
+      context.handle(_categoryMeta,
+          category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
     if (data.containsKey('stock_quantity')) {
       context.handle(
           _stockQuantityMeta,
@@ -555,6 +567,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       priceCents: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}price_cents'])!,
+      category: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category'])!,
       stockQuantity: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}stock_quantity'])!,
     );
@@ -571,12 +585,14 @@ class Product extends DataClass implements Insertable<Product> {
   final String sku;
   final String name;
   final int priceCents;
+  final String category;
   final int stockQuantity;
   const Product(
       {required this.id,
       required this.sku,
       required this.name,
       required this.priceCents,
+      required this.category,
       required this.stockQuantity});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -585,6 +601,7 @@ class Product extends DataClass implements Insertable<Product> {
     map['sku'] = Variable<String>(sku);
     map['name'] = Variable<String>(name);
     map['price_cents'] = Variable<int>(priceCents);
+    map['category'] = Variable<String>(category);
     map['stock_quantity'] = Variable<int>(stockQuantity);
     return map;
   }
@@ -595,6 +612,7 @@ class Product extends DataClass implements Insertable<Product> {
       sku: Value(sku),
       name: Value(name),
       priceCents: Value(priceCents),
+      category: Value(category),
       stockQuantity: Value(stockQuantity),
     );
   }
@@ -607,6 +625,7 @@ class Product extends DataClass implements Insertable<Product> {
       sku: serializer.fromJson<String>(json['sku']),
       name: serializer.fromJson<String>(json['name']),
       priceCents: serializer.fromJson<int>(json['priceCents']),
+      category: serializer.fromJson<String>(json['category']),
       stockQuantity: serializer.fromJson<int>(json['stockQuantity']),
     );
   }
@@ -618,6 +637,7 @@ class Product extends DataClass implements Insertable<Product> {
       'sku': serializer.toJson<String>(sku),
       'name': serializer.toJson<String>(name),
       'priceCents': serializer.toJson<int>(priceCents),
+      'category': serializer.toJson<String>(category),
       'stockQuantity': serializer.toJson<int>(stockQuantity),
     };
   }
@@ -627,12 +647,14 @@ class Product extends DataClass implements Insertable<Product> {
           String? sku,
           String? name,
           int? priceCents,
+          String? category,
           int? stockQuantity}) =>
       Product(
         id: id ?? this.id,
         sku: sku ?? this.sku,
         name: name ?? this.name,
         priceCents: priceCents ?? this.priceCents,
+        category: category ?? this.category,
         stockQuantity: stockQuantity ?? this.stockQuantity,
       );
   Product copyWithCompanion(ProductsCompanion data) {
@@ -642,6 +664,7 @@ class Product extends DataClass implements Insertable<Product> {
       name: data.name.present ? data.name.value : this.name,
       priceCents:
           data.priceCents.present ? data.priceCents.value : this.priceCents,
+      category: data.category.present ? data.category.value : this.category,
       stockQuantity: data.stockQuantity.present
           ? data.stockQuantity.value
           : this.stockQuantity,
@@ -655,13 +678,15 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('sku: $sku, ')
           ..write('name: $name, ')
           ..write('priceCents: $priceCents, ')
+          ..write('category: $category, ')
           ..write('stockQuantity: $stockQuantity')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, sku, name, priceCents, stockQuantity);
+  int get hashCode =>
+      Object.hash(id, sku, name, priceCents, category, stockQuantity);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -670,6 +695,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.sku == this.sku &&
           other.name == this.name &&
           other.priceCents == this.priceCents &&
+          other.category == this.category &&
           other.stockQuantity == this.stockQuantity);
 }
 
@@ -678,6 +704,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String> sku;
   final Value<String> name;
   final Value<int> priceCents;
+  final Value<String> category;
   final Value<int> stockQuantity;
   final Value<int> rowid;
   const ProductsCompanion({
@@ -685,6 +712,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.sku = const Value.absent(),
     this.name = const Value.absent(),
     this.priceCents = const Value.absent(),
+    this.category = const Value.absent(),
     this.stockQuantity = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -693,18 +721,21 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     required String sku,
     required String name,
     required int priceCents,
+    required String category,
     required int stockQuantity,
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         sku = Value(sku),
         name = Value(name),
         priceCents = Value(priceCents),
+        category = Value(category),
         stockQuantity = Value(stockQuantity);
   static Insertable<Product> custom({
     Expression<String>? id,
     Expression<String>? sku,
     Expression<String>? name,
     Expression<int>? priceCents,
+    Expression<String>? category,
     Expression<int>? stockQuantity,
     Expression<int>? rowid,
   }) {
@@ -713,6 +744,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (sku != null) 'sku': sku,
       if (name != null) 'name': name,
       if (priceCents != null) 'price_cents': priceCents,
+      if (category != null) 'category': category,
       if (stockQuantity != null) 'stock_quantity': stockQuantity,
       if (rowid != null) 'rowid': rowid,
     });
@@ -723,6 +755,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       Value<String>? sku,
       Value<String>? name,
       Value<int>? priceCents,
+      Value<String>? category,
       Value<int>? stockQuantity,
       Value<int>? rowid}) {
     return ProductsCompanion(
@@ -730,6 +763,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       sku: sku ?? this.sku,
       name: name ?? this.name,
       priceCents: priceCents ?? this.priceCents,
+      category: category ?? this.category,
       stockQuantity: stockQuantity ?? this.stockQuantity,
       rowid: rowid ?? this.rowid,
     );
@@ -750,6 +784,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (priceCents.present) {
       map['price_cents'] = Variable<int>(priceCents.value);
     }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
     if (stockQuantity.present) {
       map['stock_quantity'] = Variable<int>(stockQuantity.value);
     }
@@ -766,6 +803,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('sku: $sku, ')
           ..write('name: $name, ')
           ..write('priceCents: $priceCents, ')
+          ..write('category: $category, ')
           ..write('stockQuantity: $stockQuantity, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1011,6 +1049,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   required String sku,
   required String name,
   required int priceCents,
+  required String category,
   required int stockQuantity,
   Value<int> rowid,
 });
@@ -1019,6 +1058,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String> sku,
   Value<String> name,
   Value<int> priceCents,
+  Value<String> category,
   Value<int> stockQuantity,
   Value<int> rowid,
 });
@@ -1043,6 +1083,9 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<int> get priceCents => $composableBuilder(
       column: $table.priceCents, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get stockQuantity => $composableBuilder(
       column: $table.stockQuantity, builder: (column) => ColumnFilters(column));
@@ -1069,6 +1112,9 @@ class $$ProductsTableOrderingComposer
   ColumnOrderings<int> get priceCents => $composableBuilder(
       column: $table.priceCents, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get stockQuantity => $composableBuilder(
       column: $table.stockQuantity,
       builder: (column) => ColumnOrderings(column));
@@ -1094,6 +1140,9 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<int> get priceCents => $composableBuilder(
       column: $table.priceCents, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
 
   GeneratedColumn<int> get stockQuantity => $composableBuilder(
       column: $table.stockQuantity, builder: (column) => column);
@@ -1126,6 +1175,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             Value<String> sku = const Value.absent(),
             Value<String> name = const Value.absent(),
             Value<int> priceCents = const Value.absent(),
+            Value<String> category = const Value.absent(),
             Value<int> stockQuantity = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -1134,6 +1184,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             sku: sku,
             name: name,
             priceCents: priceCents,
+            category: category,
             stockQuantity: stockQuantity,
             rowid: rowid,
           ),
@@ -1142,6 +1193,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             required String sku,
             required String name,
             required int priceCents,
+            required String category,
             required int stockQuantity,
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -1150,6 +1202,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             sku: sku,
             name: name,
             priceCents: priceCents,
+            category: category,
             stockQuantity: stockQuantity,
             rowid: rowid,
           ),

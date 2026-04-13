@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 
 	"github.com/ecosistema-pos/backend/internal/domain/repository"
 	"github.com/google/uuid"
@@ -46,9 +47,17 @@ func (r *PostgresProductRepository) GetByID(ctx context.Context, id uuid.UUID) (
 	return &p, nil
 }
 
-// GetAll retrieves all products from the read model
-func (r *PostgresProductRepository) GetAll(ctx context.Context) ([]*repository.ProductReadModel, error) {
-	rows, err := r.db.QueryContext(ctx, "SELECT id, name, sku, price, category, stock_quantity FROM products")
+// GetAll retrieves all products from the read model, optionally filtered by updated_at since the given time
+func (r *PostgresProductRepository) GetAll(ctx context.Context, since *time.Time) ([]*repository.ProductReadModel, error) {
+	query := "SELECT id, name, sku, price, category, stock_quantity FROM products"
+	var args []interface{}
+
+	if since != nil {
+		query += " WHERE updated_at > $1"
+		args = append(args, *since)
+	}
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("querying products: %w", err)
 	}

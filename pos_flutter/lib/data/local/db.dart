@@ -23,6 +23,7 @@ class Products extends Table {
   TextColumn get sku => text()();
   TextColumn get name => text()();
   IntColumn get priceCents => integer()();
+  TextColumn get category => text()();
   IntColumn get stockQuantity => integer()();
 
   @override
@@ -34,7 +35,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onUpgrade: (m, from, to) async {
+        if (from < 2) {
+          await m.addColumn(products, products.category);
+        }
+      },
+    );
+  }
 }
 
 LazyDatabase _openConnection() {

@@ -1,0 +1,38 @@
+## Proposal: pos-product-pull
+
+### Goal
+Implement a robust and efficient product synchronization mechanism (Pull) to keep the POS catalog up to date.
+
+### Approach
+We will implement an incremental pull mechanism. The Flutter app will store the timestamp of the last successful product sync and use it to request only modified products from the backend.
+
+### Sync Flow
+1. **Trigger**: `SyncService.startSync()` starts a periodic timer (every 30s).
+2. **Fetch**: `SyncService.pullProducts()` calls `GET /api/v1/products?updated_since={last_sync}`.
+3. **Map**: Parse JSON response into a list of `Product` objects (handling the `price_cents` vs `priceCents` naming).
+4. **Persist**: `ProductRepository.upsertProducts()` performs a batch upsert into the Drift database.
+5. **Reactive Update**: `ProductBloc` (already watching the DB) automatically emits a new `ProductLoaded` state.
+
+### Changeset
+
+#### Backend
+- **Repository**: Update `PostgresProductRepository.GetAll(ctx, updatedSince time.Time)` to filter by `updated_at > $1`.
+- **Handler**: Update `GetProductsHandler` to read `updated_since` query parameter and pass it to the repository.
+
+#### Flutter
+- **Local DB**: No changes needed to `Products` table. We can store the sync timestamp in `SharedPreferences` or a new `SyncMetadata` table. For simplicity, `SharedPreferences` is recommended for now.
+- **Repository**:
+  - Add `upsertProducts(List<Product> products)` using `db.batch` and `InsertMode.insertOrReplace`.
+- **Sync Service**:
+  - Implement `pullProducts()`.
+  - Update `startSync()` to include `pullProducts()`.
+  - Handle JSON mapping (manual mapping from `price_cents` to `priceCents`).
+
+### Verification Plan
+1. **Unit Test**: Mock the HTTP response and verify `ProductRepository.upsertProducts` is called with the expected data.
+2. **Integration Test**: 
+   - Add a product to the backend database.
+   - Run the Flutter sync.
+   - Verify the product appears in the local database/UI.
+   - Update the product on the backend.
+   - Verify the update is reflected locally after the next sync cycle.

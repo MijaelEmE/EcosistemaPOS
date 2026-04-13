@@ -34,6 +34,7 @@ void main() {
     sku: 'SODA-1',
     name: 'Soda',
     priceCents: 150,
+    category: 'Drinks',
     stockQuantity: 10,
   );
 

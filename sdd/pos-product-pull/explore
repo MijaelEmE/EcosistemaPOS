@@ -1,0 +1,38 @@
+## Exploration: pos-product-pull
+
+### Current State
+The system currently implements a "Push" synchronization for events (sales) but lacks a "Pull" mechanism for the product catalog.
+- `SyncService` (Flutter) only pushes pending events.
+- `ProductRepository` (Flutter) is read-only for the UI.
+- `ProductBloc` (Flutter) watches the local database correctly.
+- The Backend has a `products` table with `updated_at`, but the API `GET /api/v1/products` does not support filtering by this field.
+
+### Affected Areas
+- `pos_flutter/lib/data/sync/sync_service.dart`: Needs `pullProducts` method.
+- `pos_flutter/lib/data/repository/product_repository.dart`: Needs `upsertProducts` (batch).
+- `pos_flutter/lib/data/local/db.dart`: `Products` table is fine, but may need a way to store sync metadata if not using a simple timestamp.
+- `backend/internal/infrastructure/api/product_handlers.go`: Needs to handle `updated_since` query param.
+- `backend/internal/infrastructure/persistence/postgres_product_repository.go`: `GetAll` needs to support filtering.
+
+### Approaches
+1. **Full Pull (Stateless)**
+   - Description: Every sync cycle, the app fetches all products and upserts them.
+   - Pros: Extremely simple, no state to manage.
+   - Cons: High bandwidth and CPU usage as the catalog grows.
+   - Effort: Low.
+
+2. **Incremental Pull (Timestamp-based)**
+   - Description: The app tracks the `last_sync_timestamp` and requests `GET /api/v1/products?updated_since=...`.
+   - Pros: Very efficient, fulfills the "only fetch what's needed" requirement.
+   - Cons: Requires minor backend changes.
+   - Effort: Medium.
+
+### Recommendation
+Implement **Approach 2**. The backend already has `updated_at` in the database, so adding a filter is trivial and provides a much more professional and scalable solution.
+
+### Risks
+- **Schema Mismatch**: Ensure `price_cents` (backend) maps correctly to `priceCents` (Flutter).
+- **Concurrency**: Multiple sync cycles running in parallel (addressed by `Timer.periodic` and potentially a "syncing" flag).
+
+### Ready for Proposal
+Yes.

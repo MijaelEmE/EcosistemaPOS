@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/ecosistema-pos/backend/internal/domain/command"
 	"github.com/ecosistema-pos/backend/internal/domain/event"
@@ -64,7 +65,7 @@ func (m *MockProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*rep
 	return nil, nil
 }
 
-func (m *MockProductRepository) GetAll(ctx context.Context) ([]*repository.ProductReadModel, error) {
+func (m *MockProductRepository) GetAll(ctx context.Context, since *time.Time) ([]*repository.ProductReadModel, error) {
 	return nil, nil
 }
 

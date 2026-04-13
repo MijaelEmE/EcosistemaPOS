@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/ecosistema-pos/backend/internal/domain/event"
 	"github.com/ecosistema-pos/backend/internal/domain/repository"
@@ -46,7 +47,7 @@ func (m *MockProductRepository) ExistsBySKU(ctx context.Context, sku string) (bo
 func (m *MockProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*repository.ProductReadModel, error) {
 	return nil, nil
 }
-func (m *MockProductRepository) GetAll(ctx context.Context) ([]*repository.ProductReadModel, error) {
+func (m *MockProductRepository) GetAll(ctx context.Context, since *time.Time) ([]*repository.ProductReadModel, error) {
 	return nil, nil
 }
 func (m *MockProductRepository) Upsert(ctx context.Context, product *repository.ProductReadModel) error {

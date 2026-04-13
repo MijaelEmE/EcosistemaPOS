@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"time"
+
 	"github.com/google/uuid"
 )
 
@@ -19,6 +21,6 @@ type ProductReadModel struct {
 type ProductRepository interface {
 	ExistsBySKU(ctx context.Context, sku string) (bool, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*ProductReadModel, error)
-	GetAll(ctx context.Context) ([]*ProductReadModel, error)
+	GetAll(ctx context.Context, since *time.Time) ([]*ProductReadModel, error)
 	Upsert(ctx context.Context, product *ProductReadModel) error
 }

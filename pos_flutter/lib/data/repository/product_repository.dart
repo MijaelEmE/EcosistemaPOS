@@ -23,4 +23,14 @@ class ProductRepository {
     return (db.select(db.products)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
+
+  Future<void> upsertProducts(List<Product> products) async {
+    await db.batch((batch) {
+      batch.insertAll(
+        db.products,
+        products,
+        mode: InsertMode.insertOrReplace,
+      );
+    });
+  }
 }
