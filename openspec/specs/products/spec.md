@@ -76,7 +76,9 @@ Creates a new product by emitting a `CreateProduct` command and resulting `Produ
   ```
 
 ### GET /api/v1/products
-Retrieves a list of all products from the `products` read model.
+Retrieves a list of products from the `products` read model, with optional incremental filtering.
+- **Query Parameters**:
+  - `since` (optional): RFC3339 timestamp. If provided, only products updated AFTER this time are returned.
 - **Response**: `200 OK` (Array of products)
 
 ### GET /api/v1/products/:id
@@ -108,3 +110,22 @@ The system SHALL update existing records when a `ProductUpdated` event is proces
 - WHEN the projection worker processes the event
 - THEN it MUST UPDATE the record in `products` where `id=123`
 - AND set `updated_at` to the event's timestamp.
+
+## 5. Synchronization (POS Pull)
+
+### Requirement: Incremental Catalog Pull
+The POS system SHALL keep its local catalog updated by periodically pulling changes from the backend.
+
+#### Scenario: First Time Sync
+- GIVEN a POS app with no `last_product_sync` timestamp
+- WHEN the synchronization process starts
+- THEN it MUST call `GET /api/v1/products` without a `since` parameter
+- AND upsert all received products into the local database
+- AND store the current timestamp as `last_product_sync`.
+
+#### Scenario: Incremental Sync
+- GIVEN a POS app with `last_product_sync` set to `2026-04-10T10:00:00Z`
+- WHEN the synchronization process starts
+- THEN it MUST call `GET /api/v1/products?since=2026-04-10T10:00:00Z`
+- AND upsert only the modified products into the local database
+- AND update `last_product_sync` to the current time.
