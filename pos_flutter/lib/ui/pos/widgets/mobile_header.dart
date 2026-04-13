@@ -22,42 +22,53 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
           final total = state.totalCents / 100.0;
 
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
             child: Row(
               children: [
                 // Ticket Badge/Button
-                InkWell(
-                  onTap: () {
-                    // Logic to toggle TicketOverlay (Phase 4)
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.shopping_cart_outlined,
-                          color: Colors.black),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Ticket ($itemCount)',
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                Flexible(
+                  child: InkWell(
+                    onTap: () {
+                      // Logic to toggle TicketOverlay (Phase 4)
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.shopping_cart_outlined,
+                            color: Colors.black, size: 20),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'Ticket ($itemCount)',
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 // SAVE Button
                 TextButton(
                   onPressed: () {
                     // context.read<SaleBloc>().add(SaveSale()); (Phase 4)
                   },
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   child: const Text(
                     'SAVE',
                     style: TextStyle(
                       color: Colors.blue,
                       fontWeight: FontWeight.bold,
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -71,14 +82,19 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
                     backgroundColor: Colors.green.shade700,
                     foregroundColor: Colors.white,
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: Text(
                     'CHARGE \$${total.toStringAsFixed(2)}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],

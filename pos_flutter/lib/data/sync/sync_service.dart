@@ -64,11 +64,10 @@ class SyncService {
         final now = DateTime.now().toUtc().toIso8601String();
         await prefs.setString('last_product_sync', now);
       } else {
-        print(
-            'Failed to pull products: ${response.statusCode} - ${response.body}');
+        // Failed to pull products
       }
     } catch (e) {
-      print('Error pulling products: $e');
+      // Error pulling products
     }
   }
 
@@ -102,11 +101,10 @@ class SyncService {
           await repository.markAsSynced(event.id);
         }
       } else {
-        print(
-            'Failed to sync events: ${response.statusCode} - ${response.body}');
+        // Failed to sync events
       }
     } catch (e) {
-      print('Error syncing events: $e');
+      // Error syncing events
     }
   }
 }

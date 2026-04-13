@@ -48,7 +48,7 @@ class PosScreen extends StatelessWidget {
                 if (state.status == SaleStatus.checkout) {
                   return const CheckoutView();
                 }
-                return const PosMobileView();
+                return PosMobileView();
               }
             },
           );
