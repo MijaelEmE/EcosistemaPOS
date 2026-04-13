@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'dart:io' show Platform;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_flutter/core/config.dart';
 import 'package:pos_flutter/data/local/db.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
@@ -21,17 +21,11 @@ void main() async {
   final productRepository = ProductRepository(database);
   final saleRepository = SaleRepository(database);
 
-  // 3. Determinar URL del backend según plataforma
-  String baseUrl = 'http://localhost:8080';
-  if (!kIsWeb && Platform.isAndroid) {
-    baseUrl = 'http://10.0.2.2:8080'; // IP para el emulador de Android
-  }
-
-  // 4. Inicializar Sync Service
+  // 3. Inicializar Sync Service
   final syncService = SyncService(
     saleRepository,
     productRepository,
-    baseUrl: baseUrl,
+    baseUrl: AppConfig.baseUrl,
     client: http.Client(),
   );
 
