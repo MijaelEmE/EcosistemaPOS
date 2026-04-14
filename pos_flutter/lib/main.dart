@@ -14,6 +14,9 @@ import 'package:pos_flutter/logic/sale_bloc.dart';
 import 'package:pos_flutter/logic/shift_bloc.dart';
 import 'package:pos_flutter/logic/shift_event.dart';
 import 'package:pos_flutter/ui/pos/pos_screen.dart';
+import 'package:pos_flutter/ui/shift/shift_management_screen.dart';
+import 'package:pos_flutter/ui/history/history_screen.dart';
+import 'package:pos_flutter/ui/widgets/responsive_scaffold.dart';
 import 'package:pos_flutter/ui/style/app_style.dart';
 import 'package:http/http.dart' as http;
 
@@ -82,7 +85,25 @@ class EcosistemaPOSApp extends StatelessWidget {
       title: 'Ecosistema POS',
       debugShowCheckedModeBanner: false,
       theme: AppStyle.lightTheme,
-      home: const PosScreen(),
+      home: const ResponsiveScaffold(
+        destinations: [
+          NavigationDestinationData(
+            label: 'Venta',
+            icon: Icons.shopping_cart,
+            screen: PosScreen(),
+          ),
+          NavigationDestinationData(
+            label: 'Caja',
+            icon: Icons.account_balance_wallet,
+            screen: ShiftManagementScreen(),
+          ),
+          NavigationDestinationData(
+            label: 'Historial',
+            icon: Icons.history,
+            screen: HistoryScreen(),
+          ),
+        ],
+      ),
     );
   }
 }

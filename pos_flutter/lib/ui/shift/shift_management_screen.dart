@@ -51,7 +51,9 @@ class _ShiftManagementScreenState extends State<ShiftManagementScreen> {
         if (state.status == ShiftStatus.open ||
             state.status == ShiftStatus.closed) {
           if (state.errorMessage == null) {
-            Navigator.of(context).pop();
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
           }
         }
         if (state.status == ShiftStatus.error) {

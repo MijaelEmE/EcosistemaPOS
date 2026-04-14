@@ -20,7 +20,6 @@ class PosTabletView extends StatelessWidget {
         const Expanded(
           flex: 6,
           child: Scaffold(
-            appBar: CatalogAppBar(),
             body: ProductGrid(),
           ),
         ),
@@ -32,17 +31,15 @@ class PosTabletView extends StatelessWidget {
               color: Colors.grey.shade50,
               border: Border(left: BorderSide(color: Colors.grey.shade200)),
             ),
-            child: Column(
+            child: const Column(
               children: [
-                const CartHeader(),
-                const Padding(
+                CartHeader(),
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: AppStyle.spaceM),
                   child: CustomerSelector(),
                 ),
-                const Expanded(child: CartItemList()),
-                TotalSummaryCard(
-                  onAction: () => context.read<SaleBloc>().add(StartCheckout()),
-                ),
+                Expanded(child: CartItemList()),
+                TotalSummaryCard(),
               ],
             ),
           ),
@@ -50,32 +47,6 @@ class PosTabletView extends StatelessWidget {
       ],
     );
   }
-}
-
-class CatalogAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const CatalogAppBar({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      title: const Text(
-        'Catalog',
-        style: TextStyle(fontWeight: FontWeight.bold),
-      ),
-      backgroundColor: Colors.white,
-      foregroundColor: Colors.black,
-      elevation: 0,
-      actions: [
-        IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.search),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
 
 class CartHeader extends StatelessWidget {

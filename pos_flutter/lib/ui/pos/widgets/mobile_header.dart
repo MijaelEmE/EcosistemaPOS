@@ -2,12 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../logic/sale_bloc.dart';
 import '../../../logic/sale_state.dart';
-import '../../../logic/sale_event.dart';
-import '../../../logic/shift_bloc.dart';
-import '../../../logic/shift_state.dart';
-import '../../history/history_screen.dart';
-import '../../shift/shift_management_screen.dart';
-import '../../style/app_style.dart';
+import '../../widgets/charge_button.dart';
+import '../../widgets/shift_status_indicator.dart';
 
 class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
   const MobileHeader({super.key});
@@ -21,30 +17,13 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
       elevation: 1,
       backgroundColor: Colors.white,
       titleSpacing: 0,
-      leading: BlocBuilder<ShiftBloc, ShiftState>(
-        builder: (context, state) {
-          final bool isOpen = state.isOpen;
-          return IconButton(
-            icon: Icon(
-              Icons.point_of_sale,
-              color: isOpen ? AppStyle.successGreen : AppStyle.dangerRed,
-            ),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                    builder: (_) => const ShiftManagementScreen()),
-              );
-            },
-          );
-        },
-      ),
+      leading: const Center(child: ShiftStatusIndicator()),
       title: BlocBuilder<SaleBloc, SaleState>(
         builder: (context, state) {
           final itemCount = state.items.length;
-          final total = state.totalCents / 100.0;
 
           return Padding(
-            padding: const EdgeInsets.only(right: 4.0),
+            padding: const EdgeInsets.only(right: 8.0),
             child: Row(
               children: [
                 // Ticket Badge/Button
@@ -74,47 +53,14 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 8),
                 // CHARGE Button
-                ElevatedButton(
-                  onPressed: state.items.isEmpty
-                      ? null
-                      : () {
-                          context.read<SaleBloc>().add(StartCheckout());
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppStyle.successGreen,
-                    foregroundColor: Colors.white,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minimumSize: const Size(0, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    'COBRAR \$${total.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
+                const ChargeButton(),
               ],
             ),
           );
         },
       ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.history, color: Colors.black),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const HistoryScreen()),
-            );
-          },
-        ),
-      ],
     );
   }
 }

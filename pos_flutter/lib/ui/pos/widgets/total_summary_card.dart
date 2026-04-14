@@ -2,24 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../logic/sale_bloc.dart';
 import '../../../logic/sale_state.dart';
+import '../../widgets/charge_button.dart';
 
 class TotalSummaryCard extends StatelessWidget {
-  final VoidCallback? onAction;
-  final String actionLabel;
-
   const TotalSummaryCard({
     super.key,
-    this.onAction,
-    this.actionLabel = 'Checkout',
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SaleBloc, SaleState>(
       builder: (context, state) {
-        final bool hasItems = state.items.isNotEmpty;
-        final bool isShiftOpen = state.shiftId != null;
-
         return Card(
           elevation: 4,
           margin: EdgeInsets.zero,
@@ -37,28 +30,10 @@ class TotalSummaryCard extends StatelessWidget {
                 const Divider(height: 24),
                 _buildRow('Total', state.totalCents, isTotal: true),
                 const SizedBox(height: 24),
-                SizedBox(
+                const SizedBox(
                   width: double.infinity,
                   height: 56,
-                  child: ElevatedButton(
-                    onPressed: (hasItems && isShiftOpen) ? onAction : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue.shade700,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: Colors.grey.shade300,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      isShiftOpen ? actionLabel : 'Caja Cerrada',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                  child: ChargeButton(),
                 ),
               ],
             ),
