@@ -13,9 +13,11 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return AppBar(
-      elevation: 1,
-      backgroundColor: Colors.white,
+      elevation: 2,
       titleSpacing: 0,
       leading: const Center(child: ShiftStatusIndicator()),
       title: BlocBuilder<SaleBloc, SaleState>(
@@ -35,14 +37,14 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.shopping_cart_outlined,
-                            color: Colors.black, size: 20),
+                        Icon(Icons.shopping_cart_outlined,
+                            color: colorScheme.onPrimary, size: 20),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             'Ticket ($itemCount)',
-                            style: const TextStyle(
-                              color: Colors.black,
+                            style: TextStyle(
+                              color: colorScheme.onPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),

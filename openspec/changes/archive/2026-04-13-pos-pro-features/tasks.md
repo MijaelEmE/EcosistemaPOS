@@ -19,11 +19,11 @@
 
 ## Phase 3: UI Redesign (Touch-friendly)
 
-- [ ] 3.1 Define 48px touch-target constants and high-contrast theme in `pos_flutter/lib/ui/style/app_style.dart`.
-- [ ] 3.2 Redesign `CheckoutView` in `pos_flutter/lib/ui/pos/checkout_view.dart` to support a scrollable list of payments.
-- [ ] 3.3 Implement the "Split Payment" selector UI (Cash, Card, Wallet, Fiado).
-- [ ] 3.4 Integrate `CustomerSelector` into the `CheckoutView` specifically for "Fiado" payments.
-- [ ] 3.5 Apply the 48x48 rule to all primary action buttons across the POS.
+- [x] 3.1 Define 48px touch-target constants and high-contrast theme in `pos_flutter/lib/ui/style/app_style.dart`.
+- [x] 3.2 Redesign `CheckoutView` in `pos_flutter/lib/ui/pos/checkout_view.dart` to support a scrollable list of payments.
+- [x] 3.3 Implement the "Split Payment" selector UI (Cash, Card, Wallet, Fiado).
+- [x] 3.4 Integrate `CustomerSelector` into the `CheckoutView` specifically for "Fiado" payments.
+- [x] 3.5 Apply the 48x48 rule to all primary action buttons across the POS.
 
 ## Phase 4: History & Reprinting
 

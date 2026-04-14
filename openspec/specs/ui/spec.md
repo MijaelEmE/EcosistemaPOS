@@ -15,8 +15,10 @@ The system MUST define a `CartItem` model to represent products in the active sa
 
 ### PaymentMethod
 The system MUST define a `PaymentMethod` model for processing transactions.
-- **type**: Enum (CASH, CREDIT_CARD, DEBIT_CARD, DIGITAL_WALLET)
+- **type**: Enum (CASH, CARD, WALLET, CREDIT)
 - **amount**: int (Amount in cents)
+- **timestamp**: Timestamp (NOT NULL)
+- **metadata**: JSON (Optional)
 
 ## 2. Business Rules
 
@@ -118,7 +120,24 @@ The system MUST transition from a modal `CheckoutDialog` to a full-screen vertic
 - THEN the system MUST navigate to the full-screen `CheckoutView`
 - AND the sale state MUST transition to `Checkout`.
 
-#### Scenario: Vertical Payment Selection
+#### Scenario: Vertical Payment Selection & Split Payments
 - GIVEN the `CheckoutView` is open
 - WHEN the payment methods are displayed
 - THEN they MUST be listed in a vertical scrollable list to maximize tap area on mobile.
+- AND the UI MUST display a list of all current payments with the ability to remove individual ones.
+- AND show the "Remaining Balance" dynamically.
+
+## 6. Accessibility
+
+### Requirement: Accessibility Standards
+The system MUST ensure the UI is optimized for fast-paced retail environments with high touch accuracy.
+
+#### Scenario: Large Touch Targets
+- GIVEN any primary action button (CHARGE, SAVE, PAY, START SHIFT)
+- WHEN rendered on screen
+- THEN it MUST have a minimum touch target area of 48x48 logical pixels.
+
+#### Scenario: High-Contrast Visibility
+- GIVEN the standard theme
+- WHEN text is rendered over background
+- THEN it MUST maintain a contrast ratio of at least 4.5:1.

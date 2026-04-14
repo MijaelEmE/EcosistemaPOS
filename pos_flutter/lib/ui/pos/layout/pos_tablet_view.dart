@@ -59,10 +59,14 @@ class CartHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
-            'Current Sale',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          const Flexible(
+            child: Text(
+              'Current Sale',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
+          const SizedBox(width: 8),
           TextButton.icon(
             onPressed: () => context.read<SaleBloc>().add(ClearSale()),
             icon: const Icon(Icons.delete_sweep_outlined, color: Colors.red),

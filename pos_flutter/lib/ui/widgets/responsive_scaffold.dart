@@ -45,6 +45,22 @@ class _ResponsiveScaffoldState extends State<ResponsiveScaffold> {
                       _selectedIndex = index;
                     });
                   },
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  indicatorColor:
+                      Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                  selectedIconTheme: IconThemeData(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  selectedLabelTextStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  unselectedIconTheme: IconThemeData(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  unselectedLabelTextStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   leading: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 24.0),
                     child: ShiftStatusIndicator(),
@@ -81,6 +97,11 @@ class _ResponsiveScaffoldState extends State<ResponsiveScaffold> {
                 });
               },
               type: BottomNavigationBarType.fixed,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              selectedItemColor: Theme.of(context).colorScheme.primary,
+              unselectedItemColor:
+                  Theme.of(context).colorScheme.onSurfaceVariant,
+              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
               items: widget.destinations
                   .map((d) => BottomNavigationBarItem(
                         icon: Icon(d.icon),
