@@ -67,6 +67,15 @@ class AppStyle {
           textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(minTouchTarget, minTouchTarget),
+          padding:
+              const EdgeInsets.symmetric(horizontal: spaceM, vertical: spaceS),
+          foregroundColor: primaryBlue,
+          textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,

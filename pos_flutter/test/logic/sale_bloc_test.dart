@@ -7,6 +7,7 @@ import 'package:pos_flutter/logic/sale_state.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/logic/models/cart_item.dart';
+import 'package:pos_flutter/logic/models/payment.dart';
 import 'package:pos_flutter/logic/models/payment_method.dart';
 import 'package:pos_flutter/data/local/db.dart';
 
@@ -102,7 +103,11 @@ void main() {
     blocTest<SaleBloc, SaleState>(
       'Scenario 3.1: Draft to Checkout',
       build: () => saleBloc,
-      seed: () => SaleState(items: [item], status: SaleStatus.draft),
+      seed: () => SaleState(
+        items: [item],
+        status: SaleStatus.draft,
+        shiftId: 'shift-1',
+      ),
       act: (bloc) => bloc.add(StartCheckout()),
       expect: () => [
         predicate<SaleState>((state) => state.status == SaleStatus.checkout),
@@ -112,11 +117,21 @@ void main() {
     blocTest<SaleBloc, SaleState>(
       'Scenario 3.2: Checkout to Completed (via ConfirmPayment)',
       build: () {
-        when(() => repository.createSale(any(), any()))
-            .thenAnswer((_) async => Future.value());
+        when(() => repository.createSale(
+              streamId: any(named: 'streamId'),
+              items: any(named: 'items'),
+              payments: any(named: 'payments'),
+              shiftId: any(named: 'shiftId'),
+              customerId: any(named: 'customerId'),
+            )).thenAnswer((_) async => Future.value());
         return saleBloc;
       },
-      seed: () => SaleState(items: [item], status: SaleStatus.checkout),
+      seed: () => SaleState(
+        items: [item],
+        status: SaleStatus.checkout,
+        shiftId: 'shift-1',
+        payments: [Payment(method: PaymentMethod.cash, amountCents: 1100)],
+      ),
       act: (bloc) => bloc.add(ConfirmPayment(PaymentMethod.cash)),
       expect: () => [
         predicate<SaleState>((state) =>
@@ -124,23 +139,59 @@ void main() {
             state.paymentMethod == PaymentMethod.cash),
       ],
       verify: (_) {
-        verify(() => repository.createSale(any(), any())).called(1);
+        verify(() => repository.createSale(
+              streamId: any(named: 'streamId'),
+              items: any(named: 'items'),
+              payments: any(named: 'payments'),
+              shiftId: 'shift-1',
+              customerId: any(named: 'customerId'),
+            )).called(1);
       },
     );
 
     blocTest<SaleBloc, SaleState>(
       'Scenario 3.3: Processing/Failure transition (simulate error)',
       build: () {
-        when(() => repository.createSale(any(), any()))
-            .thenThrow(Exception('DB Error'));
+        when(() => repository.createSale(
+              streamId: any(named: 'streamId'),
+              items: any(named: 'items'),
+              payments: any(named: 'payments'),
+              shiftId: any(named: 'shiftId'),
+              customerId: any(named: 'customerId'),
+            )).thenThrow(Exception('DB Error'));
         return saleBloc;
       },
-      seed: () => SaleState(items: [item], status: SaleStatus.checkout),
-      act: (bloc) => bloc.add(ConfirmPayment(PaymentMethod.card)),
+      seed: () => SaleState(
+          items: [item], status: SaleStatus.checkout, shiftId: 'shift-1'),
+      act: (bloc) {
+        bloc.add(
+            AddPayment(Payment(method: PaymentMethod.cash, amountCents: 1100)));
+        bloc.add(ConfirmPayment(PaymentMethod.card));
+      },
       expect: () => [
+        predicate<SaleState>((state) => state.payments.length == 1),
         predicate<SaleState>((state) =>
             state.status == SaleStatus.failure &&
             state.error!.contains('DB Error')),
+      ],
+    );
+
+    blocTest<SaleBloc, SaleState>(
+      'Task 5.3: Fiado (Credit) requires Customer ID',
+      build: () => saleBloc,
+      seed: () => SaleState(
+        items: [item],
+        status: SaleStatus.checkout,
+        shiftId: 'shift-1',
+        customerId: null, // No customer selected
+      ),
+      act: (bloc) => bloc.add(AddPayment(
+        Payment(method: PaymentMethod.credit, amountCents: 1100),
+      )),
+      expect: () => [
+        predicate<SaleState>((state) =>
+            state.status == SaleStatus.failure &&
+            state.error == 'El pago fiado requiere seleccionar un cliente'),
       ],
     );
   });

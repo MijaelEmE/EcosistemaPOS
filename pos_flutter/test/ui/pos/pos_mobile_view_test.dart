@@ -120,8 +120,13 @@ void main() {
     expect(find.byType(CheckoutView), findsOneWidget);
 
     // 3. Select Payment and Confirm
-    when(() => saleRepository.createSale(any(), any()))
-        .thenAnswer((_) async => Future.value());
+    when(() => saleRepository.createSale(
+          streamId: any(named: 'streamId'),
+          items: any(named: 'items'),
+          payments: any(named: 'payments'),
+          shiftId: any(named: 'shiftId'),
+          customerId: any(named: 'customerId'),
+        )).thenAnswer((_) async => Future.value());
 
     await tester.tap(find.text('Efectivo'));
     await tester.pumpAndSettle();

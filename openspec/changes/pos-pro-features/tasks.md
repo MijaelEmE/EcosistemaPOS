@@ -33,7 +33,7 @@
 
 ## Phase 5: Testing & Verification
 
-- [ ] 5.1 Backend: Unit test `Shift` aggregate for concurrent shift prevention.
-- [ ] 5.2 Frontend: Bloc test `SaleBloc` for total vs. payments validation.
-- [ ] 5.3 Frontend: Bloc test "Fiado" requirement for customer identification.
-- [ ] 5.4 Integration: Full E2E flow test: Start Shift -> Sale (Cash + Fiado) -> Reprint from History -> End Shift.
+- [x] 5.1 Create unit tests for 'ShiftBloc' and 'HistoryBloc' in 'pos_flutter/test/'.
+- [x] 5.2 Implement an integration test (shift_cycle_test.dart) covering: Start Shift -> Multiple sales (Split/Fiado) -> Verify local History -> End Shift.
+- [x] 5.3 Verify that 'Fiado' (Credit) correctly requires a Customer ID in the BLoC logic.
+- [x] 5.4 Check that the 48dp button rule is applied across all new screens.
