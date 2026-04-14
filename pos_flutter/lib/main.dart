@@ -13,11 +13,11 @@ import 'package:pos_flutter/logic/product_bloc.dart';
 import 'package:pos_flutter/logic/sale_bloc.dart';
 import 'package:pos_flutter/logic/shift_bloc.dart';
 import 'package:pos_flutter/logic/shift_event.dart';
-import 'package:pos_flutter/ui/pos/pos_screen.dart';
-import 'package:pos_flutter/ui/shift/shift_management_screen.dart';
-import 'package:pos_flutter/ui/history/history_screen.dart';
-import 'package:pos_flutter/ui/widgets/responsive_scaffold.dart';
-import 'package:pos_flutter/ui/style/app_style.dart';
+import 'package:pos_flutter/ui_legacy/pos/pos_screen.dart';
+import 'package:pos_flutter/ui_legacy/shift/shift_management_screen.dart';
+import 'package:pos_flutter/ui_legacy/history/history_screen.dart';
+import 'package:pos_flutter/ui_legacy/widgets/responsive_scaffold.dart';
+import 'package:pos_flutter/ui_legacy/style/app_style.dart';
 import 'package:http/http.dart' as http;
 
 void main() async {

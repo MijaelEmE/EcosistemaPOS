@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pos_flutter/ui/pos/pos_screen.dart';
+import 'package:pos_flutter/ui_legacy/pos/pos_screen.dart';
 import 'package:pos_flutter/logic/sale_bloc.dart';
 import 'package:pos_flutter/logic/sale_event.dart';
 import 'package:pos_flutter/logic/sale_state.dart';
@@ -11,8 +11,8 @@ import 'package:pos_flutter/data/repository/sale_repository.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/local/db.dart';
 import 'package:pos_flutter/logic/models/payment_method.dart';
-import 'package:pos_flutter/ui/pos/widgets/product_card.dart';
-import 'package:pos_flutter/ui/pos/widgets/cart_item_tile.dart';
+import 'package:pos_flutter/ui_legacy/pos/widgets/product_card.dart';
+import 'package:pos_flutter/ui_legacy/pos/widgets/cart_item_tile.dart';
 import 'package:pos_flutter/logic/models/cart_item.dart';
 
 class MockSaleRepository extends Mock implements SaleRepository {}

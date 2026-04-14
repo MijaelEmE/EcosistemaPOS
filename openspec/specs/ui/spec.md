@@ -85,7 +85,7 @@ The system MUST update the active UI based on real-time changes in the Drift `pr
 ## 5. Mobile Experience
 
 ### Requirement: Mobile Header Component
-The system MUST implement a top-mounted `MobileHeader` widget in `PosMobileView`, replacing the standard `AppBar` on mobile devices.
+The `MobileHeader` MUST integrate with the `ResponsiveScaffold` and use shared components like `ChargeButton` and `ShiftStatusIndicator` instead of local implementations.
 
 #### Scenario: Display item count and total
 - GIVEN an active sale with 5 items and a total of $25.50
@@ -130,7 +130,7 @@ The system MUST transition from a modal `CheckoutDialog` to a full-screen vertic
 ## 6. Accessibility
 
 ### Requirement: Accessibility Standards
-The system MUST ensure the UI is optimized for fast-paced retail environments with high touch accuracy.
+The system MUST ensure the UI is optimized for fast-paced retail environments with high touch accuracy, and that all critical features (Shift Management, History) are reachable on all screen sizes.
 
 #### Scenario: Large Touch Targets
 - GIVEN any primary action button (CHARGE, SAVE, PAY, START SHIFT)
@@ -141,3 +141,32 @@ The system MUST ensure the UI is optimized for fast-paced retail environments wi
 - GIVEN the standard theme
 - WHEN text is rendered over background
 - THEN it MUST maintain a contrast ratio of at least 4.5:1.
+
+## 7. Responsive Behavior
+
+### Requirement: Responsive Shell (Navigation)
+The system MUST implement an adaptive `ResponsiveScaffold` as the root navigation container to ensure consistent access to all modules across different device sizes.
+- **Mobile (< 800px)**: MUST use a `BottomNavigationBar` and a `MobileHeader`.
+- **Tablet/Desktop (>= 800px)**: MUST use a persistent `NavigationRail` (Sidebar).
+
+#### Scenario: Mobile Layout
+- GIVEN a screen width of 375px
+- WHEN the application is rendered
+- THEN the system SHALL display the `BottomNavigationBar`
+- AND the `MobileHeader` MUST be visible.
+
+#### Scenario: Tablet Layout
+- GIVEN a screen width of 1024px
+- WHEN the application is rendered
+- THEN the system SHALL display the `NavigationRail` (Sidebar)
+- AND the `BottomNavigationBar` MUST NOT be visible.
+
+### Requirement: Unified Action Components
+The system MUST use standardized, shared widgets for critical actions to ensure visual and functional parity.
+- **ChargeButton**: MUST display the label "COBRAR" and maintain consistent styling across all layouts.
+- **ShiftStatusIndicator**: MUST be visible in all navigation modes (Mobile Header and Tablet Sidebar).
+
+#### Scenario: Consistent Labeling
+- GIVEN any screen size
+- WHEN the checkout button is rendered
+- THEN it MUST display the text "COBRAR".
