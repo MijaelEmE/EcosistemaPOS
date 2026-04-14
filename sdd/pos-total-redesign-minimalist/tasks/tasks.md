@@ -10,3 +10,9 @@
 ## Phase 2: Shell & Navigation (Next batch)
 - [ ] 2.1 Implement `MainScreen` with the new shell layout.
 - [ ] 2.2 Re-implement `ResponsiveScaffold` with minimalist styling.
+
+## Phase 4: Atomic Components
+- [x] 4.1 Create `lib/ui/shared/widgets/search_field.dart` (Minimalist search with clear icons).
+- [x] 4.2 Create `lib/ui/shared/widgets/product_tile.dart` (Clean grid item, no shadows, 1px border).
+- [x] 4.3 Create `lib/ui/shared/widgets/minimal_button.dart` (Action buttons using the minimalist palette).
+- [x] 4.4 Implement `lib/ui/shared/widgets/cart_badge.dart` (Subtle indicator for the cart count).
