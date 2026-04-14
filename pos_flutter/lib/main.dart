@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos_flutter/core/config.dart';
@@ -16,8 +15,8 @@ import 'package:pos_flutter/logic/shift_event.dart';
 import 'package:pos_flutter/ui_legacy/pos/pos_screen.dart';
 import 'package:pos_flutter/ui_legacy/shift/shift_management_screen.dart';
 import 'package:pos_flutter/ui_legacy/history/history_screen.dart';
-import 'package:pos_flutter/ui_legacy/widgets/responsive_scaffold.dart';
-import 'package:pos_flutter/ui_legacy/style/app_style.dart';
+import 'package:pos_flutter/ui/core/theme.dart';
+import 'package:pos_flutter/ui/shell/main_navigation_shell.dart';
 import 'package:http/http.dart' as http;
 
 void main() async {
@@ -84,22 +83,25 @@ class EcosistemaPOSApp extends StatelessWidget {
     return MaterialApp(
       title: 'Ecosistema POS',
       debugShowCheckedModeBanner: false,
-      theme: AppStyle.lightTheme,
-      home: const ResponsiveScaffold(
+      theme: AppTheme.lightTheme,
+      home: const MainNavigationShell(
         destinations: [
-          NavigationDestinationData(
+          MainNavigationDestination(
             label: 'Venta',
-            icon: Icons.shopping_cart,
+            icon: Icons.shopping_cart_outlined,
+            selectedIcon: Icons.shopping_cart,
             screen: PosScreen(),
           ),
-          NavigationDestinationData(
+          MainNavigationDestination(
             label: 'Caja',
-            icon: Icons.account_balance_wallet,
+            icon: Icons.account_balance_wallet_outlined,
+            selectedIcon: Icons.account_balance_wallet,
             screen: ShiftManagementScreen(),
           ),
-          NavigationDestinationData(
+          MainNavigationDestination(
             label: 'Historial',
-            icon: Icons.history,
+            icon: Icons.history_outlined,
+            selectedIcon: Icons.history,
             screen: HistoryScreen(),
           ),
         ],
