@@ -6,6 +6,8 @@ import '../../../logic/sale_state.dart';
 import '../widgets/product_grid.dart';
 import '../widgets/cart_item_tile.dart';
 import '../widgets/total_summary_card.dart';
+import '../widgets/customer_selector.dart';
+import '../../style/app_style.dart';
 
 class PosTabletView extends StatelessWidget {
   const PosTabletView({super.key});
@@ -33,6 +35,10 @@ class PosTabletView extends StatelessWidget {
             child: Column(
               children: [
                 const CartHeader(),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppStyle.spaceM),
+                  child: CustomerSelector(),
+                ),
                 const Expanded(child: CartItemList()),
                 TotalSummaryCard(
                   onAction: () => context.read<SaleBloc>().add(StartCheckout()),

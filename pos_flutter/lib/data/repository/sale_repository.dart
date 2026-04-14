@@ -3,6 +3,7 @@ import '../local/db.dart';
 import 'dart:convert';
 import 'package:uuid/uuid.dart';
 import '../../logic/models/cart_item.dart';
+import '../../logic/models/payment.dart';
 
 class SaleRepository {
   final AppDatabase db;
@@ -10,9 +11,29 @@ class SaleRepository {
 
   SaleRepository(this.db);
 
-  Future<void> createSale(String streamId, List<CartItem> items) async {
-    final payload =
-        jsonEncode({'items': items.map((e) => e.toJson()).toList()});
+  Future<void> createSale({
+    required String streamId,
+    required List<CartItem> items,
+    required List<Payment> payments,
+    required String shiftId,
+    String? customerId,
+  }) async {
+    final payload = jsonEncode({
+      'items': items.map((e) => e.toJson()).toList(),
+      'payments': payments.map((e) => e.toJson()).toList(),
+      'shiftId': shiftId,
+      'customerId': customerId,
+    });
+
+    final saleId = _uuid.v4();
+
+    // Calculate total including 10% tax
+    final grossSubtotalCents =
+        items.fold(0, (sum, item) => sum + item.grossSubtotalCents);
+    final totalDiscountCents =
+        items.fold(0, (sum, item) => sum + item.discountCents);
+    final taxCents = (grossSubtotalCents * 0.10).round();
+    final totalCents = grossSubtotalCents + taxCents - totalDiscountCents;
 
     await db.transaction(() async {
       // 1. Insert Local Event
@@ -24,8 +45,27 @@ class SaleRepository {
             payload: payload,
           ));
 
-      // 2. Update local projection (decrement stock)
+      // 2. Project into Sales table for history
+      await db.into(db.sales).insert(SalesCompanion.insert(
+            id: saleId,
+            shiftId: shiftId,
+            customerId: Value(customerId),
+            totalCents: totalCents,
+            createdAt: DateTime.now(),
+            payments: jsonEncode(payments.map((e) => e.toJson()).toList()),
+          ));
+
+      // 3. Project into SaleItems table
       for (final item in items) {
+        await db.into(db.saleItems).insert(SaleItemsCompanion.insert(
+              saleId: saleId,
+              productId: item.productId,
+              productName: item.name,
+              quantity: item.quantity,
+              priceCents: item.priceCents,
+            ));
+
+        // 4. Update local projection (decrement stock)
         final productId = item.productId;
         final quantity = item.quantity;
 

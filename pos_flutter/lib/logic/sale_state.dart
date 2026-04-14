@@ -1,16 +1,24 @@
 import 'models/cart_item.dart';
 import 'models/payment_method.dart';
+import 'models/payment.dart';
 
 enum SaleStatus { draft, checkout, completed, failure }
 
 class SaleState {
   final List<CartItem> items;
+  final List<Payment> payments;
+  final String? shiftId;
+  final String? customerId;
   final SaleStatus status;
-  final PaymentMethod? paymentMethod;
+  final PaymentMethod?
+      paymentMethod; // Keep for backward compatibility if needed, but payments list is primary
   final String? error;
 
   SaleState({
     this.items = const [],
+    this.payments = const [],
+    this.shiftId,
+    this.customerId,
     this.status = SaleStatus.draft,
     this.paymentMethod,
     this.error,
@@ -30,17 +38,26 @@ class SaleState {
 
   int get totalCents => grossSubtotalCents + taxCents - totalDiscountCents;
 
-  int get remainingBalanceCents =>
-      totalCents; // Will implement partial payments if needed
+  int get paidCents => payments.fold(0, (sum, p) => sum + p.amountCents);
+
+  int get remainingCents => totalCents - paidCents;
+
+  bool get isPaidInFull => remainingCents <= 0;
 
   SaleState copyWith({
     List<CartItem>? items,
+    List<Payment>? payments,
+    String? shiftId,
+    String? customerId,
     SaleStatus? status,
     PaymentMethod? paymentMethod,
     String? error,
   }) {
     return SaleState(
       items: items ?? this.items,
+      payments: payments ?? this.payments,
+      shiftId: shiftId ?? this.shiftId,
+      customerId: customerId ?? this.customerId,
       status: status ?? this.status,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       error: error ?? this.error,

@@ -150,6 +150,8 @@ class _PaymentMethodCard extends StatelessWidget {
         return Icons.credit_card_outlined;
       case PaymentMethod.wallet:
         return Icons.account_balance_wallet_outlined;
+      case PaymentMethod.credit:
+        return Icons.person_outline;
     }
   }
 }

@@ -2,6 +2,7 @@ enum PaymentMethod {
   cash,
   card,
   wallet,
+  credit,
 }
 
 extension PaymentMethodExtension on PaymentMethod {
@@ -13,6 +14,8 @@ extension PaymentMethodExtension on PaymentMethod {
         return 'Tarjeta';
       case PaymentMethod.wallet:
         return 'Billetera';
+      case PaymentMethod.credit:
+        return 'Fiado';
     }
   }
 }

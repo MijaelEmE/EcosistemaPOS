@@ -5,6 +5,9 @@ import 'layout/pos_mobile_view.dart';
 import 'checkout_view.dart';
 import '../../logic/sale_bloc.dart';
 import '../../logic/sale_state.dart';
+import '../../logic/sale_event.dart';
+import '../../logic/shift_bloc.dart';
+import '../../logic/shift_state.dart';
 import 'widgets/checkout_dialog.dart';
 
 class PosScreen extends StatelessWidget {
@@ -12,30 +15,39 @@ class PosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SaleBloc, SaleState>(
-      listenWhen: (previous, current) => previous.status != current.status,
-      listener: (context, state) {
-        if (state.status == SaleStatus.checkout) {
-          final isTablet = MediaQuery.of(context).size.width > 800;
-          if (isTablet) {
-            _showCheckoutDialog(context);
-          }
-        } else if (state.status == SaleStatus.completed) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Sale completed successfully!'),
-              backgroundColor: Colors.green,
-            ),
-          );
-        } else if (state.status == SaleStatus.failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error: ${state.error ?? "Unknown error"}'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ShiftBloc, ShiftState>(
+          listener: (context, state) {
+            context.read<SaleBloc>().add(UpdateShiftId(state.currentShift?.id));
+          },
+        ),
+        BlocListener<SaleBloc, SaleState>(
+          listenWhen: (previous, current) => previous.status != current.status,
+          listener: (context, state) {
+            if (state.status == SaleStatus.checkout) {
+              final isTablet = MediaQuery.of(context).size.width > 800;
+              if (isTablet) {
+                _showCheckoutDialog(context);
+              }
+            } else if (state.status == SaleStatus.completed) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Sale completed successfully!'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            } else if (state.status == SaleStatus.failure) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Error: ${state.error ?? "Unknown error"}'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+          },
+        ),
+      ],
       child: BlocBuilder<SaleBloc, SaleState>(
         builder: (context, state) {
           return LayoutBuilder(

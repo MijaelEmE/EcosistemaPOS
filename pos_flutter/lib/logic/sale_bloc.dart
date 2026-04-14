@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/repository/sale_repository.dart';
 import '../data/repository/product_repository.dart';
 import 'models/cart_item.dart';
+import 'models/payment.dart';
+import 'models/payment_method.dart';
 import 'sale_event.dart';
 import 'sale_state.dart';
 
@@ -36,6 +38,13 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
 
     on<AddItem>((event, emit) {
       if (state.status == SaleStatus.completed) return;
+      if (state.shiftId == null) {
+        emit(state.copyWith(
+          status: SaleStatus.failure,
+          error: 'Debe abrir caja antes de agregar productos',
+        ));
+        return;
+      }
 
       final items = List<CartItem>.from(state.items);
       final index =
@@ -49,7 +58,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
         items.add(event.item);
       }
 
-      emit(state.copyWith(items: items, status: SaleStatus.draft));
+      emit(state.copyWith(items: items, status: SaleStatus.draft, error: null));
     });
 
     on<RemoveItem>((event, emit) {
@@ -79,22 +88,78 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
 
     on<StartCheckout>((event, emit) {
       if (state.items.isEmpty) return;
-      emit(state.copyWith(status: SaleStatus.checkout));
+      if (state.shiftId == null) {
+        emit(state.copyWith(
+          status: SaleStatus.failure,
+          error: 'Debe abrir caja antes de iniciar el cobro',
+        ));
+        return;
+      }
+      emit(state.copyWith(status: SaleStatus.checkout, error: null));
     });
 
     on<CancelCheckout>((event, emit) {
-      emit(state.copyWith(status: SaleStatus.draft));
+      emit(state.copyWith(status: SaleStatus.draft, payments: []));
+    });
+
+    on<AddPayment>((event, emit) {
+      if (state.status != SaleStatus.checkout) return;
+
+      if (event.payment.method == PaymentMethod.credit &&
+          state.customerId == null) {
+        emit(state.copyWith(
+          status: SaleStatus.failure,
+          error: 'El pago fiado requiere seleccionar un cliente',
+        ));
+        // Reset status to checkout after a short delay or just emit failure and UI handles it
+        return;
+      }
+
+      final payments = List<Payment>.from(state.payments)..add(event.payment);
+      emit(state.copyWith(payments: payments, error: null));
+    });
+
+    on<RemovePayment>((event, emit) {
+      final payments = List<Payment>.from(state.payments)
+        ..removeAt(event.index);
+      emit(state.copyWith(payments: payments));
+    });
+
+    on<ClearPayments>((event, emit) {
+      emit(state.copyWith(payments: []));
+    });
+
+    on<SetCustomer>((event, emit) {
+      emit(state.copyWith(customerId: event.customerId));
+    });
+
+    on<UpdateShiftId>((event, emit) {
+      emit(state.copyWith(shiftId: event.shiftId));
     });
 
     on<ConfirmPayment>((event, emit) async {
       if (state.status != SaleStatus.checkout) return;
+      if (!state.isPaidInFull) {
+        emit(state.copyWith(
+          status: SaleStatus.failure,
+          error: 'El pago está incompleto',
+        ));
+        return;
+      }
 
       try {
         final streamId = 'sale-${DateTime.now().millisecondsSinceEpoch}';
-        await repository.createSale(streamId, state.items);
+        // Update SaleRepository to handle multiple payments and shiftId
+        await repository.createSale(
+          streamId: streamId,
+          items: state.items,
+          payments: state.payments,
+          shiftId: state.shiftId!,
+          customerId: state.customerId,
+        );
         emit(state.copyWith(
           status: SaleStatus.completed,
-          paymentMethod: event.method,
+          paymentMethod: state.payments.first.method, // For compatibility
         ));
       } catch (e) {
         emit(state.copyWith(

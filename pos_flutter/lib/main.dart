@@ -5,10 +5,14 @@ import 'package:pos_flutter/core/config.dart';
 import 'package:pos_flutter/data/local/db.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
+import 'package:pos_flutter/data/repository/shift_repository.dart';
 import 'package:pos_flutter/data/sync/sync_service.dart';
 import 'package:pos_flutter/logic/product_bloc.dart';
 import 'package:pos_flutter/logic/sale_bloc.dart';
+import 'package:pos_flutter/logic/shift_bloc.dart';
+import 'package:pos_flutter/logic/shift_event.dart';
 import 'package:pos_flutter/ui/pos/pos_screen.dart';
+import 'package:pos_flutter/ui/style/app_style.dart';
 import 'package:http/http.dart' as http;
 
 void main() async {
@@ -20,6 +24,7 @@ void main() async {
   // 2. Inicializar Repositorios
   final productRepository = ProductRepository(database);
   final saleRepository = SaleRepository(database);
+  final shiftRepository = ShiftRepository(database);
 
   // 3. Inicializar Sync Service
   final syncService = SyncService(
@@ -37,12 +42,17 @@ void main() async {
         RepositoryProvider.value(value: database),
         RepositoryProvider.value(value: productRepository),
         RepositoryProvider.value(value: saleRepository),
+        RepositoryProvider.value(value: shiftRepository),
       ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
             create: (context) =>
                 ProductBloc(productRepository)..add(LoadProducts()),
+          ),
+          BlocProvider(
+            create: (context) =>
+                ShiftBloc(repository: shiftRepository)..add(LoadCurrentShift()),
           ),
           BlocProvider(
             create: (context) => SaleBloc(
@@ -65,10 +75,7 @@ class EcosistemaPOSApp extends StatelessWidget {
     return MaterialApp(
       title: 'Ecosistema POS',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
+      theme: AppStyle.lightTheme,
       home: const PosScreen(),
     );
   }

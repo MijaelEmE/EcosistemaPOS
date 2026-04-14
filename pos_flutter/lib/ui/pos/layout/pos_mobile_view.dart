@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../widgets/mobile_header.dart';
 import '../widgets/product_grid.dart';
+import '../widgets/customer_selector.dart';
+import '../../style/app_style.dart';
 
 class PosMobileView extends StatelessWidget {
   const PosMobileView({super.key});
@@ -8,8 +10,16 @@ class PosMobileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MobileHeader(),
-      body: ProductGrid(),
+      appBar: const MobileHeader(),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(AppStyle.spaceS),
+            child: CustomerSelector(),
+          ),
+          const Expanded(child: ProductGrid()),
+        ],
+      ),
     );
   }
 }

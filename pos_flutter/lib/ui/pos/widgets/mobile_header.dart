@@ -3,6 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../logic/sale_bloc.dart';
 import '../../../logic/sale_state.dart';
 import '../../../logic/sale_event.dart';
+import '../../../logic/shift_bloc.dart';
+import '../../../logic/shift_state.dart';
+import '../../shift/shift_management_screen.dart';
+import '../../style/app_style.dart';
 
 class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
   const MobileHeader({super.key});
@@ -16,13 +20,30 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
       elevation: 1,
       backgroundColor: Colors.white,
       titleSpacing: 0,
+      leading: BlocBuilder<ShiftBloc, ShiftState>(
+        builder: (context, state) {
+          final bool isOpen = state.isOpen;
+          return IconButton(
+            icon: Icon(
+              Icons.point_of_sale,
+              color: isOpen ? AppStyle.successGreen : AppStyle.dangerRed,
+            ),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => const ShiftManagementScreen()),
+              );
+            },
+          );
+        },
+      ),
       title: BlocBuilder<SaleBloc, SaleState>(
         builder: (context, state) {
           final itemCount = state.items.length;
           final total = state.totalCents / 100.0;
 
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            padding: const EdgeInsets.only(right: 12.0),
             child: Row(
               children: [
                 // Ticket Badge/Button
@@ -53,44 +74,25 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // SAVE Button
-                TextButton(
-                  onPressed: () {
-                    // context.read<SaleBloc>().add(SaveSale()); (Phase 4)
-                  },
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: const Text(
-                    'SAVE',
-                    style: TextStyle(
-                      color: Colors.blue,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 // CHARGE Button
                 ElevatedButton(
-                  onPressed: () {
-                    context.read<SaleBloc>().add(StartCheckout());
-                  },
+                  onPressed: state.items.isEmpty
+                      ? null
+                      : () {
+                          context.read<SaleBloc>().add(StartCheckout());
+                        },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade700,
+                    backgroundColor: AppStyle.successGreen,
                     foregroundColor: Colors.white,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: const Size(0, 48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: Text(
-                    'CHARGE \$${total.toStringAsFixed(2)}',
+                    'COBRAR \$${total.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,

@@ -30,12 +30,46 @@ class Products extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [LocalEvents, Products])
+class Shifts extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  DateTimeColumn get startTime => dateTime()();
+  DateTimeColumn get endTime => dateTime().nullable()();
+  IntColumn get initialBalanceCents => integer()();
+  IntColumn get finalBalanceCents => integer().nullable()();
+  TextColumn get status => text()(); // OPEN, CLOSED
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Sales extends Table {
+  TextColumn get id => text()();
+  TextColumn get shiftId => text()();
+  TextColumn get customerId => text().nullable()();
+  IntColumn get totalCents => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get payments => text()(); // JSON list of payments
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class SaleItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get saleId => text()();
+  TextColumn get productId => text()();
+  TextColumn get productName => text()();
+  IntColumn get quantity => integer()();
+  IntColumn get priceCents => integer()();
+}
+
+@DriftDatabase(tables: [LocalEvents, Products, Shifts, Sales, SaleItems])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -43,6 +77,11 @@ class AppDatabase extends _$AppDatabase {
       onUpgrade: (m, from, to) async {
         if (from < 2) {
           await m.addColumn(products, products.category);
+        }
+        if (from < 3) {
+          await m.createTable(shifts);
+          await m.createTable(sales);
+          await m.createTable(saleItems);
         }
       },
     );

@@ -11,11 +11,11 @@
 
 ## Phase 2: Frontend Core Logic (Flutter & Drift)
 
-- [ ] 2.1 Update `pos_flutter/lib/data/local/db.dart` to include `Shifts` and `Sales` tables (Drift migration v3).
-- [ ] 2.2 Create `ShiftBloc` in `pos_flutter/lib/logic/shift_bloc.dart` to track `isOpen` state and initial balance.
-- [ ] 2.3 Modify `SaleBloc` in `pos_flutter/lib/logic/sale_bloc.dart` to manage a `List<Payment>` accumulator.
-- [ ] 2.4 Implement "Fiado" validation in `SaleBloc`: block `CREDIT` payment if `selectedCustomer` is null.
-- [ ] 2.5 Add `SaleRepository` logic to project completed sales into the local Drift database.
+- [x] 2.1 Update `pos_flutter/lib/data/local/db.dart` to include `Shifts` and `Sales` tables (Drift migration v3).
+- [x] 2.2 Create `ShiftBloc` in `pos_flutter/lib/logic/shift_bloc.dart` to track `isOpen` state and initial balance.
+- [x] 2.3 Modify `SaleBloc` in `pos_flutter/lib/logic/sale_bloc.dart` to manage a `List<Payment>` accumulator.
+- [x] 2.4 Implement "Fiado" validation in `SaleBloc`: block `CREDIT` payment if `selectedCustomer` is null.
+- [x] 2.5 Add `SaleRepository` logic to project completed sales into the local Drift database.
 
 ## Phase 3: UI Redesign (Touch-friendly)
 

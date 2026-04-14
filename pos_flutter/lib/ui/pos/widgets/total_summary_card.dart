@@ -18,12 +18,13 @@ class TotalSummaryCard extends StatelessWidget {
     return BlocBuilder<SaleBloc, SaleState>(
       builder: (context, state) {
         final bool hasItems = state.items.isNotEmpty;
+        final bool isShiftOpen = state.shiftId != null;
 
         return Card(
           elevation: 4,
           margin: EdgeInsets.zero,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -32,7 +33,7 @@ class TotalSummaryCard extends StatelessWidget {
               children: [
                 _buildRow('Subtotal', state.subtotalCents),
                 const SizedBox(height: 8),
-                _buildRow('Tax (10%)', state.taxCents),
+                _buildRow('Impuestos (10%)', state.taxCents),
                 const Divider(height: 24),
                 _buildRow('Total', state.totalCents, isTotal: true),
                 const SizedBox(height: 24),
@@ -40,7 +41,7 @@ class TotalSummaryCard extends StatelessWidget {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: hasItems ? onAction : null,
+                    onPressed: (hasItems && isShiftOpen) ? onAction : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue.shade700,
                       foregroundColor: Colors.white,
@@ -51,7 +52,7 @@ class TotalSummaryCard extends StatelessWidget {
                       elevation: 0,
                     ),
                     child: Text(
-                      actionLabel,
+                      isShiftOpen ? actionLabel : 'Caja Cerrada',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
