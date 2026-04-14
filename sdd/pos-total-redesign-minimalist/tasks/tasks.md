@@ -16,3 +16,10 @@
 - [x] 4.2 Create `lib/ui/shared/widgets/product_tile.dart` (Clean grid item, no shadows, 1px border).
 - [x] 4.3 Create `lib/ui/shared/widgets/minimal_button.dart` (Action buttons using the minimalist palette).
 - [x] 4.4 Implement `lib/ui/shared/widgets/cart_badge.dart` (Subtle indicator for the cart count).
+
+## Phase 5: Features & State Integration
+
+- [ ] 5.1 Re-implement the 'Catalog' feature in `pos_flutter/lib/ui/features/catalog/`. Use `SearchField` and `ProductGrid`.
+- [ ] 5.2 Re-implement the 'Checkout' feature (Zen Mode) in `pos_flutter/lib/ui/features/checkout/`. Full-screen, focused payments.
+- [ ] 5.3 Re-implement 'History' and 'Shift' features in `pos_flutter/lib/ui/features/`.
+- [ ] 5.4 Link all views to `MainNavigationShell` and ensure the `SaleBloc` and 'ProductBloc' states are correctly reflected.

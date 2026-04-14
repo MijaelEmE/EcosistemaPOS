@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:pos_flutter/ui/core/colors.dart';
+import 'package:pos_flutter/ui/shared/widgets/cart_badge.dart';
+import 'package:pos_flutter/logic/sale_bloc.dart';
+import 'package:pos_flutter/logic/sale_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'widgets/cart_drawer.dart';
 
 class MainNavigationShell extends StatefulWidget {
@@ -81,11 +85,25 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       .toList(),
                 )
               : null,
-          floatingActionButton: FloatingActionButton(
-            onPressed: openCart,
-            backgroundColor: AppColors.accent,
-            foregroundColor: AppColors.background,
-            child: const Icon(Icons.shopping_cart_outlined),
+          floatingActionButton: BlocBuilder<SaleBloc, SaleState>(
+            builder: (context, state) {
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  FloatingActionButton(
+                    onPressed: openCart,
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: AppColors.background,
+                    child: const Icon(Icons.shopping_cart_outlined),
+                  ),
+                  Positioned(
+                    top: -4,
+                    right: -4,
+                    child: CartBadge(count: state.items.length),
+                  ),
+                ],
+              );
+            },
           ),
         );
       },
