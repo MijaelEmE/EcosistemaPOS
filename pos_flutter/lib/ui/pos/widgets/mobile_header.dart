@@ -5,6 +5,7 @@ import '../../../logic/sale_state.dart';
 import '../../../logic/sale_event.dart';
 import '../../../logic/shift_bloc.dart';
 import '../../../logic/shift_state.dart';
+import '../../history/history_screen.dart';
 import '../../shift/shift_management_screen.dart';
 import '../../style/app_style.dart';
 
@@ -43,7 +44,7 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
           final total = state.totalCents / 100.0;
 
           return Padding(
-            padding: const EdgeInsets.only(right: 12.0),
+            padding: const EdgeInsets.only(right: 4.0),
             child: Row(
               children: [
                 // Ticket Badge/Button
@@ -73,7 +74,7 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
                 // CHARGE Button
                 ElevatedButton(
                   onPressed: state.items.isEmpty
@@ -104,6 +105,16 @@ class MobileHeader extends StatelessWidget implements PreferredSizeWidget {
           );
         },
       ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.history, color: Colors.black),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const HistoryScreen()),
+            );
+          },
+        ),
+      ],
     );
   }
 }

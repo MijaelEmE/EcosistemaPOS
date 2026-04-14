@@ -27,9 +27,9 @@
 
 ## Phase 4: History & Reprinting
 
-- [ ] 4.1 Create `HistoryView` in `pos_flutter/lib/ui/history/history_view.dart` querying local Drift data.
-- [ ] 4.2 Implement "Sale Detail" modal with "Reprint Receipt" button.
-- [ ] 4.3 Ensure `HistoryView` works offline by only querying the local projection.
+- [x] 4.1 Create `HistoryView` in `pos_flutter/lib/ui/history/history_view.dart` querying local Drift data.
+- [x] 4.2 Implement "Sale Detail" modal with "Reprint Receipt" button.
+- [x] 4.3 Ensure `HistoryView` works offline by only querying the local projection.
 
 ## Phase 5: Testing & Verification
 

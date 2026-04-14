@@ -7,6 +7,8 @@ import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
 import 'package:pos_flutter/data/repository/shift_repository.dart';
 import 'package:pos_flutter/data/sync/sync_service.dart';
+import 'package:pos_flutter/logic/history_bloc.dart';
+import 'package:pos_flutter/logic/history_event.dart';
 import 'package:pos_flutter/logic/product_bloc.dart';
 import 'package:pos_flutter/logic/sale_bloc.dart';
 import 'package:pos_flutter/logic/shift_bloc.dart';
@@ -59,6 +61,10 @@ void main() async {
               repository: saleRepository,
               productRepository: productRepository,
             ),
+          ),
+          BlocProvider(
+            create: (context) =>
+                HistoryBloc(saleRepository)..add(LoadHistory()),
           ),
         ],
         child: const EcosistemaPOSApp(),

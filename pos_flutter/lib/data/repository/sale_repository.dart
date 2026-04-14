@@ -94,4 +94,23 @@ class SaleRepository {
       const LocalEventsCompanion(isSynced: Value(true)),
     );
   }
+
+  Stream<List<Sale>> watchSales({String? query}) {
+    final select = db.select(db.sales);
+    if (query != null && query.isNotEmpty) {
+      select
+          .where((t) => t.id.like('%$query%') | t.customerId.like('%$query%'));
+    }
+    return (select..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
+  }
+
+  Future<List<SaleItem>> getSaleItems(String saleId) {
+    return (db.select(db.saleItems)..where((t) => t.saleId.equals(saleId)))
+        .get();
+  }
+
+  Future<Sale?> getSaleById(String saleId) {
+    return (db.select(db.sales)..where((t) => t.id.equals(saleId)))
+        .getSingleOrNull();
+  }
 }
