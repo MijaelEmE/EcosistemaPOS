@@ -149,7 +149,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
 
       try {
         final streamId = 'sale-${DateTime.now().millisecondsSinceEpoch}';
-        await repository.createSale(
+        final saleId = await repository.createSale(
           streamId: streamId,
           items: state.items,
           payments: state.payments,
@@ -159,6 +159,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
         emit(state.copyWith(
           status: SaleStatus.completed,
           paymentMethod: state.payments.first.method,
+          lastSaleId: () => saleId,
         ));
       } catch (e) {
         emit(state.copyWith(

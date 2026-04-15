@@ -123,7 +123,7 @@ void main() {
               payments: any(named: 'payments'),
               shiftId: any(named: 'shiftId'),
               customerId: any(named: 'customerId'),
-            )).thenAnswer((_) async => Future.value());
+            )).thenAnswer((_) async => 'sale-123');
         return saleBloc;
       },
       seed: () => SaleState(

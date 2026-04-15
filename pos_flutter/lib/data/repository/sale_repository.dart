@@ -11,7 +11,7 @@ class SaleRepository {
 
   SaleRepository(this.db);
 
-  Future<void> createSale({
+  Future<String> createSale({
     required String streamId,
     required List<CartItem> items,
     required List<Payment> payments,
@@ -82,6 +82,8 @@ class SaleRepository {
         }
       }
     });
+
+    return saleId;
   }
 
   Future<List<LocalEvent>> getUnsyncedEvents() {

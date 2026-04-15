@@ -13,7 +13,7 @@ class Payment {
 
   Map<String, dynamic> toJson() {
     return {
-      'method': method.name,
+      'method': method.id,
       'amountCents': amountCents,
       'reference': reference,
     };
@@ -21,7 +21,7 @@ class Payment {
 
   factory Payment.fromJson(Map<String, dynamic> json) {
     return Payment(
-      method: PaymentMethod.values.byName(json['method']),
+      method: PaymentMethod.byName(json['method']),
       amountCents: json['amountCents'],
       reference: json['reference'],
     );

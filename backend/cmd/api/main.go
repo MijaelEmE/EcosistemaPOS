@@ -38,6 +38,7 @@ func main() {
 	productRepo := persistence.NewPostgresProductRepository(db)
 	checkpointRepo := persistence.NewPostgresCheckpointRepository(db)
 	shiftRepo := persistence.NewPostgresShiftRepository(db)
+	paymentMethodRepo := persistence.NewPostgresPaymentMethodRepository(db)
 
 	// Initialize use cases
 	saleHandler := command_handler.NewSaleHandler(eventStore)
@@ -53,7 +54,7 @@ func main() {
 	go shiftProjectionWorker.Start(ctx)
 
 	// Setup router
-	router := api.SetupRouter(saleHandler, pushHandler, productHandler, productRepo, shiftHandler, shiftRepo)
+	router := api.SetupRouter(saleHandler, pushHandler, productHandler, productRepo, shiftHandler, shiftRepo, paymentMethodRepo)
 
 	// Start server
 	port := os.Getenv("PORT")

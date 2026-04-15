@@ -106,7 +106,7 @@ void main() {
           payments: any(named: 'payments'),
           shiftId: 'shift-123',
           customerId: 'cust-789',
-        )).thenAnswer((_) async {});
+        )).thenAnswer((_) async => 'sale-456');
 
     saleBloc.add(ConfirmPayment(PaymentMethod.credit));
     await expectLater(

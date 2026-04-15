@@ -15,6 +15,7 @@ func SetupRouter(
 	productRepo repository.ProductRepository,
 	shiftHandler *command_handler.ShiftHandler,
 	shiftRepo repository.ShiftRepository,
+	paymentMethodRepo repository.PaymentMethodRepository,
 ) *gin.Engine {
 	r := gin.Default()
 	// ...
@@ -28,6 +29,7 @@ func SetupRouter(
 		}
 
 		v1.GET("/shifts/current", GetCurrentShiftHandler(shiftRepo))
+		v1.GET("/payment-methods", GetPaymentMethodsHandler(paymentMethodRepo))
 
 		sync := v1.Group("/sync")
 		{

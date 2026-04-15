@@ -13,6 +13,7 @@ class SaleState {
   final SaleStatus status;
   final PaymentMethod?
       paymentMethod; // Keep for backward compatibility if needed, but payments list is primary
+  final String? lastSaleId;
   final String? error;
 
   SaleState({
@@ -22,6 +23,7 @@ class SaleState {
     this.customerId,
     this.status = SaleStatus.draft,
     this.paymentMethod,
+    this.lastSaleId,
     this.error,
   });
 
@@ -41,9 +43,11 @@ class SaleState {
 
   int get paidCents => payments.fold(0, (sum, p) => sum + p.amountCents);
 
-  int get remainingCents => totalCents - paidCents;
+  int get remainingCents => (totalCents - paidCents).clamp(0, totalCents);
 
-  bool get isPaidInFull => remainingCents <= 0;
+  int get changeCents => (paidCents - totalCents).clamp(0, paidCents);
+
+  bool get isPaidInFull => paidCents >= totalCents;
 
   SaleState copyWith({
     List<CartItem>? items,
@@ -52,6 +56,7 @@ class SaleState {
     String? Function()? customerId,
     SaleStatus? status,
     PaymentMethod? paymentMethod,
+    String? Function()? lastSaleId,
     String? Function()? error,
   }) {
     return SaleState(
@@ -61,6 +66,7 @@ class SaleState {
       customerId: customerId != null ? customerId() : this.customerId,
       status: status ?? this.status,
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      lastSaleId: lastSaleId != null ? lastSaleId() : this.lastSaleId,
       error: error != null ? error() : this.error,
     );
   }
