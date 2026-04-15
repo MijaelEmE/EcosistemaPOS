@@ -71,7 +71,7 @@ export default function ProductList({ products = [], onEdit }: ProductListProps)
                   </span>
                 </td>
                 <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-500">
-                  ${(product.price / 100).toFixed(2)}
+                  ${(product.price_cents / 100).toFixed(2)}
                 </td>
                 <td className="whitespace-nowrap px-3 py-4 text-sm">
                   <span className={product.stock_quantity < 10 ? 'text-red-600 font-bold' : 'text-slate-500'}>

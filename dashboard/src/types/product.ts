@@ -2,7 +2,7 @@ export interface Product {
   id: string;
   name: string;
   sku: string;
-  price: number;
+  price_cents: number;
   category?: string;
   stock_quantity: number;
   created_at: string;
@@ -12,7 +12,7 @@ export interface Product {
 export interface CreateProductInput {
   name: string;
   sku: string;
-  price: number;
+  price_cents: number;
   category?: string;
   stock_quantity: number;
 }

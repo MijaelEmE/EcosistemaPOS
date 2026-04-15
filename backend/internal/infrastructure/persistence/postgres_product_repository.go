@@ -34,7 +34,7 @@ func (r *PostgresProductRepository) ExistsBySKU(ctx context.Context, sku string)
 func (r *PostgresProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*repository.ProductReadModel, error) {
 	var p repository.ProductReadModel
 	err := r.db.QueryRowContext(ctx,
-		"SELECT id, name, sku, price, category, stock_quantity FROM products WHERE id = $1",
+		"SELECT id, name, sku, price_cents, category, stock_quantity FROM products WHERE id = $1",
 		id,
 	).Scan(&p.ID, &p.Name, &p.SKU, &p.PriceCents, &p.Category, &p.StockQuantity)
 
@@ -49,7 +49,7 @@ func (r *PostgresProductRepository) GetByID(ctx context.Context, id uuid.UUID) (
 
 // GetAll retrieves all products from the read model, optionally filtered by updated_at since the given time
 func (r *PostgresProductRepository) GetAll(ctx context.Context, since *time.Time) ([]*repository.ProductReadModel, error) {
-	query := "SELECT id, name, sku, price, category, stock_quantity FROM products"
+	query := "SELECT id, name, sku, price_cents, category, stock_quantity FROM products"
 	var args []interface{}
 
 	if since != nil {
@@ -80,12 +80,12 @@ func (r *PostgresProductRepository) GetAll(ctx context.Context, since *time.Time
 // Upsert inserts or updates a product in the read model
 func (r *PostgresProductRepository) Upsert(ctx context.Context, p *repository.ProductReadModel) error {
 	_, err := r.db.ExecContext(ctx,
-		`INSERT INTO products (id, name, sku, price, category, stock_quantity, updated_at)
+		`INSERT INTO products (id, name, sku, price_cents, category, stock_quantity, updated_at)
 		 VALUES ($1, $2, $3, $4, $5, $6, NOW())
 		 ON CONFLICT (id) DO UPDATE SET
 			name = EXCLUDED.name,
 			sku = EXCLUDED.sku,
-			price = EXCLUDED.price,
+			price_cents = EXCLUDED.price_cents,
 			category = EXCLUDED.category,
 			stock_quantity = EXCLUDED.stock_quantity,
 			updated_at = NOW()`,

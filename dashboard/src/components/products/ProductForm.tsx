@@ -23,21 +23,25 @@ export default function ProductForm({ product, onClose }: ProductFormProps) {
       ? {
           name: product.name,
           sku: product.sku,
-          price: product.price,
+          price_cents: product.price_cents / 100,
           category: product.category,
           stock_quantity: product.stock_quantity,
         }
       : {
           name: '',
           sku: '',
-          price: 0,
+          price_cents: 0,
           category: '',
           stock_quantity: 0,
         },
   });
 
-  const onSubmit = async (data: CreateProductInput) => {
+  const onSubmit = async (formData: CreateProductInput) => {
     try {
+      const data = {
+        ...formData,
+        price_cents: Math.round(formData.price_cents * 100),
+      };
       if (isUpdate && product) {
         await updateMutation.mutateAsync({ ...data, id: product.id });
       } else {
@@ -120,22 +124,23 @@ export default function ProductForm({ product, onClose }: ProductFormProps) {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="price" className="block text-sm font-medium text-slate-900">
-                  Price (cents)
+                <label htmlFor="price_cents" className="block text-sm font-medium text-slate-900">
+                  Price
                 </label>
                 <div className="mt-1">
                   <input
                     type="number"
-                    id="price"
-                    {...register('price', {
+                    id="price_cents"
+                    step="0.01"
+                    {...register('price_cents', {
                       required: 'Price is required',
                       valueAsNumber: true,
                       min: { value: 0, message: 'Price must be positive' },
                     })}
                     className="block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border p-2"
                   />
-                  {errors.price && (
-                    <p className="mt-2 text-sm text-red-600">{errors.price.message}</p>
+                  {errors.price_cents && (
+                    <p className="mt-2 text-sm text-red-600">{errors.price_cents.message}</p>
                   )}
                 </div>
               </div>

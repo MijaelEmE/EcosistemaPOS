@@ -7,6 +7,7 @@ class AppColors {
   static const Color textSecondary = Color(0xFF86868B);
   static const Color accent = Color(0xFF000000);
   static const Color success = Color(0xFF24D164);
+  static const Color error = Color(0xFFFF3B30);
 
   // Additional shades for subtle borders or overlays
   static const Color border = Color(0xFFE5E5E7);

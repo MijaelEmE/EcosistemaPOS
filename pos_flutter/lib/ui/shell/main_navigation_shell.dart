@@ -3,6 +3,9 @@ import 'package:pos_flutter/ui/core/colors.dart';
 import 'package:pos_flutter/ui/shared/widgets/cart_badge.dart';
 import 'package:pos_flutter/logic/sale_bloc.dart';
 import 'package:pos_flutter/logic/sale_state.dart';
+import 'package:pos_flutter/logic/sale_event.dart';
+import 'package:pos_flutter/logic/shift_bloc.dart';
+import 'package:pos_flutter/logic/shift_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'widgets/cart_drawer.dart';
 
@@ -38,75 +41,84 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final bool isDesktop = constraints.maxWidth >= 800;
-
-        return Scaffold(
-          key: _scaffoldKey,
-          endDrawer: const CartDrawer(),
-          body: Row(
-            children: [
-              if (isDesktop)
-                NavigationRail(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: _onItemTapped,
-                  labelType: NavigationRailLabelType.all,
-                  backgroundColor: AppColors.background,
-                  indicatorColor: AppColors.surface,
-                  selectedIconTheme:
-                      const IconThemeData(color: AppColors.textPrimary),
-                  unselectedIconTheme:
-                      const IconThemeData(color: AppColors.textSecondary),
-                  destinations: widget.destinations
-                      .map((d) => NavigationRailDestination(
-                            icon: Icon(d.icon),
-                            selectedIcon: Icon(d.selectedIcon ?? d.icon),
-                            label: Text(d.label),
-                          ))
-                      .toList(),
-                ),
-              if (isDesktop) const VerticalDivider(width: 1),
-              Expanded(
-                child: widget.destinations[_selectedIndex].screen,
-              ),
-            ],
-          ),
-          bottomNavigationBar: !isDesktop
-              ? NavigationBar(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: _onItemTapped,
-                  destinations: widget.destinations
-                      .map((d) => NavigationDestination(
-                            icon: Icon(d.icon),
-                            selectedIcon: Icon(d.selectedIcon ?? d.icon),
-                            label: d.label,
-                          ))
-                      .toList(),
-                )
-              : null,
-          floatingActionButton: BlocBuilder<SaleBloc, SaleState>(
-            builder: (context, state) {
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  FloatingActionButton(
-                    onPressed: openCart,
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: AppColors.background,
-                    child: const Icon(Icons.shopping_cart_outlined),
-                  ),
-                  Positioned(
-                    top: -4,
-                    right: -4,
-                    child: CartBadge(count: state.items.length),
-                  ),
-                ],
-              );
-            },
-          ),
-        );
+    return BlocListener<ShiftBloc, ShiftState>(
+      listener: (context, state) {
+        if (state.status == ShiftStatus.open && state.currentShift != null) {
+          context.read<SaleBloc>().add(UpdateShiftId(state.currentShift!.id));
+        } else if (state.status == ShiftStatus.closed) {
+          context.read<SaleBloc>().add(UpdateShiftId(null));
+        }
       },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isDesktop = constraints.maxWidth >= 800;
+
+          return Scaffold(
+            key: _scaffoldKey,
+            endDrawer: const CartDrawer(),
+            body: Row(
+              children: [
+                if (isDesktop)
+                  NavigationRail(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: _onItemTapped,
+                    labelType: NavigationRailLabelType.all,
+                    backgroundColor: AppColors.background,
+                    indicatorColor: AppColors.surface,
+                    selectedIconTheme:
+                        const IconThemeData(color: AppColors.textPrimary),
+                    unselectedIconTheme:
+                        const IconThemeData(color: AppColors.textSecondary),
+                    destinations: widget.destinations
+                        .map((d) => NavigationRailDestination(
+                              icon: Icon(d.icon),
+                              selectedIcon: Icon(d.selectedIcon ?? d.icon),
+                              label: Text(d.label),
+                            ))
+                        .toList(),
+                  ),
+                if (isDesktop) const VerticalDivider(width: 1),
+                Expanded(
+                  child: widget.destinations[_selectedIndex].screen,
+                ),
+              ],
+            ),
+            bottomNavigationBar: !isDesktop
+                ? NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: _onItemTapped,
+                    destinations: widget.destinations
+                        .map((d) => NavigationDestination(
+                              icon: Icon(d.icon),
+                              selectedIcon: Icon(d.selectedIcon ?? d.icon),
+                              label: d.label,
+                            ))
+                        .toList(),
+                  )
+                : null,
+            floatingActionButton: BlocBuilder<SaleBloc, SaleState>(
+              builder: (context, state) {
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    FloatingActionButton(
+                      onPressed: openCart,
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: AppColors.background,
+                      child: const Icon(Icons.shopping_cart_outlined),
+                    ),
+                    Positioned(
+                      top: -4,
+                      right: -4,
+                      child: CartBadge(count: state.items.length),
+                    ),
+                  ],
+                );
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }
