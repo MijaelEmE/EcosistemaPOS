@@ -41,7 +41,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
       if (state.shiftId == null) {
         emit(state.copyWith(
           status: SaleStatus.failure,
-          error: 'Debe abrir caja antes de agregar productos',
+          error: () => 'Debe abrir caja antes de agregar productos',
         ));
         return;
       }
@@ -58,7 +58,8 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
         items.add(event.item);
       }
 
-      emit(state.copyWith(items: items, status: SaleStatus.draft, error: null));
+      emit(state.copyWith(
+          items: items, status: SaleStatus.draft, error: () => null));
     });
 
     on<RemoveItem>((event, emit) {
@@ -91,11 +92,11 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
       if (state.shiftId == null) {
         emit(state.copyWith(
           status: SaleStatus.failure,
-          error: 'Debe abrir caja antes de iniciar el cobro',
+          error: () => 'Debe abrir caja antes de iniciar el cobro',
         ));
         return;
       }
-      emit(state.copyWith(status: SaleStatus.checkout, error: null));
+      emit(state.copyWith(status: SaleStatus.checkout, error: () => null));
     });
 
     on<CancelCheckout>((event, emit) {
@@ -109,14 +110,13 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
           state.customerId == null) {
         emit(state.copyWith(
           status: SaleStatus.failure,
-          error: 'El pago fiado requiere seleccionar un cliente',
+          error: () => 'El pago fiado requiere seleccionar un cliente',
         ));
-        // Reset status to checkout after a short delay or just emit failure and UI handles it
         return;
       }
 
       final payments = List<Payment>.from(state.payments)..add(event.payment);
-      emit(state.copyWith(payments: payments, error: null));
+      emit(state.copyWith(payments: payments, error: () => null));
     });
 
     on<RemovePayment>((event, emit) {
@@ -130,11 +130,11 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     });
 
     on<SetCustomer>((event, emit) {
-      emit(state.copyWith(customerId: event.customerId));
+      emit(state.copyWith(customerId: () => event.customerId));
     });
 
     on<UpdateShiftId>((event, emit) {
-      emit(state.copyWith(shiftId: event.shiftId));
+      emit(state.copyWith(shiftId: () => event.shiftId));
     });
 
     on<ConfirmPayment>((event, emit) async {
@@ -142,14 +142,13 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
       if (!state.isPaidInFull) {
         emit(state.copyWith(
           status: SaleStatus.failure,
-          error: 'El pago está incompleto',
+          error: () => 'El pago está incompleto',
         ));
         return;
       }
 
       try {
         final streamId = 'sale-${DateTime.now().millisecondsSinceEpoch}';
-        // Update SaleRepository to handle multiple payments and shiftId
         await repository.createSale(
           streamId: streamId,
           items: state.items,
@@ -159,12 +158,12 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
         );
         emit(state.copyWith(
           status: SaleStatus.completed,
-          paymentMethod: state.payments.first.method, // For compatibility
+          paymentMethod: state.payments.first.method,
         ));
       } catch (e) {
         emit(state.copyWith(
           status: SaleStatus.failure,
-          error: e.toString(),
+          error: () => e.toString(),
         ));
       }
     });

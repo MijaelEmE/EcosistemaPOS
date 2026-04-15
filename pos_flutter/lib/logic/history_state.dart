@@ -22,18 +22,18 @@ class HistoryState {
   HistoryState copyWith({
     HistoryStatus? status,
     List<Sale>? sales,
-    Sale? selectedSale,
+    Sale? Function()? selectedSale,
     List<SaleItem>? selectedSaleItems,
     String? query,
-    String? error,
+    String? Function()? error,
   }) {
     return HistoryState(
       status: status ?? this.status,
       sales: sales ?? this.sales,
-      selectedSale: selectedSale ?? this.selectedSale,
+      selectedSale: selectedSale != null ? selectedSale() : this.selectedSale,
       selectedSaleItems: selectedSaleItems ?? this.selectedSaleItems,
       query: query ?? this.query,
-      error: error ?? this.error,
+      error: error != null ? error() : this.error,
     );
   }
 }

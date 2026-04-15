@@ -7,6 +7,7 @@ import 'package:pos_flutter/logic/sale_event.dart';
 import 'package:pos_flutter/logic/shift_bloc.dart';
 import 'package:pos_flutter/logic/shift_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_flutter/ui/shell/widgets/app_drawer.dart';
 import 'widgets/cart_drawer.dart';
 
 class MainNavigationShell extends StatefulWidget {
@@ -55,10 +56,11 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
           return Scaffold(
             key: _scaffoldKey,
+            drawer: const AppDrawer(),
             endDrawer: const CartDrawer(),
             body: Row(
               children: [
-                if (isDesktop)
+                if (isDesktop && widget.destinations.length > 1)
                   NavigationRail(
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: _onItemTapped,
@@ -77,13 +79,14 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                             ))
                         .toList(),
                   ),
-                if (isDesktop) const VerticalDivider(width: 1),
+                if (isDesktop && widget.destinations.length > 1)
+                  const VerticalDivider(width: 1),
                 Expanded(
                   child: widget.destinations[_selectedIndex].screen,
                 ),
               ],
             ),
-            bottomNavigationBar: !isDesktop
+            bottomNavigationBar: !isDesktop && widget.destinations.length > 1
                 ? NavigationBar(
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: _onItemTapped,

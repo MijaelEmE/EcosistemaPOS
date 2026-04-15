@@ -29,16 +29,32 @@ class CatalogScreen extends StatelessWidget {
           );
         }
       },
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: Column(
+      child: Container(
+        color: AppColors.background,
+        child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: SearchField(
-                onChanged: (query) {
-                  context.read<ProductBloc>().add(SearchProducts(query));
-                },
+              child: Row(
+                children: [
+                  Builder(builder: (context) {
+                    return IconButton(
+                      icon: const Icon(Icons.menu_rounded,
+                          color: AppColors.textPrimary),
+                      onPressed: () {
+                        Scaffold.of(context).openDrawer();
+                      },
+                    );
+                  }),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SearchField(
+                      onChanged: (query) {
+                        context.read<ProductBloc>().add(SearchProducts(query));
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(

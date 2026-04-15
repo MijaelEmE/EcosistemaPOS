@@ -33,6 +33,14 @@ class _ShiftScreenState extends State<ShiftScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text('Caja', style: AppTypography.header),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
       body: BlocConsumer<ShiftBloc, ShiftState>(
         listener: (context, state) {
           if (state.status == ShiftStatus.error && state.errorMessage != null) {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'models/cart_item.dart';
 import 'models/payment_method.dart';
 import 'models/payment.dart';
@@ -47,20 +48,20 @@ class SaleState {
   SaleState copyWith({
     List<CartItem>? items,
     List<Payment>? payments,
-    String? shiftId,
-    String? customerId,
+    String? Function()? shiftId,
+    String? Function()? customerId,
     SaleStatus? status,
     PaymentMethod? paymentMethod,
-    String? error,
+    String? Function()? error,
   }) {
     return SaleState(
       items: items ?? this.items,
       payments: payments ?? this.payments,
-      shiftId: shiftId ?? this.shiftId,
-      customerId: customerId ?? this.customerId,
+      shiftId: shiftId != null ? shiftId() : this.shiftId,
+      customerId: customerId != null ? customerId() : this.customerId,
       status: status ?? this.status,
       paymentMethod: paymentMethod ?? this.paymentMethod,
-      error: error ?? this.error,
+      error: error != null ? error() : this.error,
     );
   }
 }

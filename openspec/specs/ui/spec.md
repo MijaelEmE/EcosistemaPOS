@@ -82,52 +82,120 @@ The system MUST update the active UI based on real-time changes in the Drift `pr
 - WHEN the product catalog is displayed
 - THEN the "Add to cart" action for "Bread" MUST be disabled.
 
-## 5. Mobile Experience
+## 5. Design System Spec (Core)
 
-### Requirement: Mobile Header Component
-The `MobileHeader` MUST integrate with the `ResponsiveScaffold` and use shared components like `ChargeButton` and `ShiftStatusIndicator` instead of local implementations.
+### Requirement: Atomic Color Tokens
+The system SHALL strictly adhere to the following color palette to ensure a minimalist and clean aesthetic.
 
-#### Scenario: Display item count and total
-- GIVEN an active sale with 5 items and a total of $25.50
-- WHEN the mobile view is rendered
-- THEN the "Ticket" button SHALL display "Ticket (5)"
-- AND the "CHARGE" button SHALL display "CHARGE $25.50"
+- `bg-pure`: #FFFFFF (Primary background)
+- `bg-surface`: #F5F5F7 (Secondary containers, idle search bar)
+- `text-primary`: #1D1D1F (High contrast text)
+- `text-secondary`: #86868B (Muted labels, placeholders)
+- `accent`: #000000 (Primary buttons, focused borders)
+- `success`: #24D164 (Success states, paid indicators)
+- `error`: #FF3B30 (Error states, deletions)
 
-### Requirement: Ticket List Interaction
-The "Ticket" button MUST provide access to the detailed list of items in the current sale.
+### Requirement: Typography Scale
+The system SHALL use "Inter" or "Geist Sans" as the primary typeface.
 
-#### Scenario: Toggle ticket details
-- GIVEN the mobile view is active
-- WHEN the user taps the "Ticket" button
-- THEN the system SHALL display the item list (overlay or slide-down)
-- AND the background product grid SHALL be dimmed or hidden.
+- **Display**: 32px, Bold, -0.5px letter spacing (Main headings).
+- **Header**: 20px, Semi-bold (Section titles).
+- **Body**: 16px, Regular, 1.5 line height (Standard text).
+- **Muted**: 14px, Medium, Secondary color (Metadata, labels).
 
-### Requirement: Save Action
-The "SAVE" button MUST allow the user to persist the current sale as a draft for later retrieval.
+### Requirement: Elevation and Radius Rules
+- **Radius**: ALL interactive components SHALL use a 12px corner radius.
+- **Elevation**: The system SHALL NOT use traditional Material shadows. Depth MUST be achieved via:
+  - Background color shifts (Pure white vs Surface gray).
+  - 1px solid borders (#E5E5E7).
+  - 30% black backdrop for overlays.
 
-#### Scenario: Save draft
-- GIVEN a sale with items
-- WHEN the user taps the "SAVE" button
-- THEN the system MUST save the sale to the local database as `Draft`
-- AND the current sale state MUST be cleared for a new transaction.
+## 6. Search Component Spec
 
-### Requirement: Checkout View (replacing Dialog)
-The system MUST transition from a modal `CheckoutDialog` to a full-screen vertical `CheckoutView` for mobile devices.
+### Requirement: Visual States
+The Search Bar MUST implement the following states:
+1. **Idle**: Background `#F5F5F7`, no border, placeholder "Search products...".
+2. **Focused**: Background `#FFFFFF`, 1.5px solid `#000000` border, elevation overlay visible.
+3. **Active**: Same as focused, but shows a 'clear' (X) icon if characters > 0.
 
-#### Scenario: Navigate to Checkout
-- GIVEN a sale in `Draft` state with at least one item
-- WHEN the user taps the "CHARGE" button in the header
-- THEN the system MUST navigate to the full-screen `CheckoutView`
-- AND the sale state MUST transition to `Checkout`.
+#### Scenario: Visual feedback on focus
+- GIVEN the user taps the search bar
+- WHEN the component receives focus
+- THEN the background SHALL transition from `#F5F5F7` to `#FFFFFF`
+- AND a `#000000` border SHALL appear.
 
-#### Scenario: Vertical Payment Selection & Split Payments
-- GIVEN the `CheckoutView` is open
-- WHEN the payment methods are displayed
-- THEN they MUST be listed in a vertical scrollable list to maximize tap area on mobile.
-- AND the UI MUST display a list of all current payments with the ability to remove individual ones.
-- AND show the "Remaining Balance" dynamically.
+### Requirement: Real-time Filtering
+The system MUST filter the product catalog in real-time as the user types.
 
-## 6. Accessibility
+#### Scenario: Search results update
+- GIVEN the catalog contains "Coca Cola" and "Pepsi"
+- WHEN the user types "Co"
+- THEN only "Coca Cola" SHALL remain visible in the grid.
+
+## 7. Catalog Grid Spec
+
+### Requirement: Responsive Grid
+The Catalog Grid MUST adjust columns based on available width:
+- **Mobile**: 2 columns.
+- **Tablet**: 4 columns.
+- **Desktop**: 6 columns.
+
+### Requirement: Empty States
+The grid MUST show a minimalist empty state when no products match the filter.
+
+#### Scenario: No results found
+- GIVEN a search query with no matches
+- WHEN the grid tries to render
+- THEN it SHALL display a centered text "No products found" in `muted` style.
+
+### Requirement: Interaction Feedback
+Product tiles MUST provide immediate visual feedback upon selection.
+
+#### Scenario: Product selection
+- GIVEN the user taps a product tile
+- WHEN the tap is detected
+- THEN the tile SHALL show a brief ripple effect
+- AND the tile background SHALL flash white if on surface, or surface if on white.
+
+## 8. Cart & Checkout Spec
+
+### Requirement: Slide-over Mechanics
+The Cart SHALL reside in a right-side panel that slides over the main content.
+
+#### Scenario: Cart expansion
+- GIVEN the user is on the Catalog
+- WHEN the user swipes from the right edge
+- THEN the Cart panel SHALL slide in (300ms duration)
+- AND the main catalog SHALL be partially obscured by a light dim layer.
+
+### Requirement: Focused Payment View
+When entering the payment flow, the UI MUST enter a "Zen Mode" (minimalist focus).
+
+#### Scenario: Checkout focus
+- GIVEN the user taps "Charge"
+- WHEN the payment screen appears
+- THEN all navigation elements (Sidebar/Bottom-nav) SHALL be hidden.
+
+### Requirement: Minimalist Receipt Preview
+The receipt preview SHALL be a simple, high-contrast text list without simulated paper textures.
+
+## 9. Navigation Spec
+
+### Requirement: Dual-Mode Navigation
+The system SHALL adapt navigation based on device type:
+- **Tablet/Desktop**: Fixed Sidebar on the left.
+- **Mobile**: Bottom Navigation bar.
+
+### Requirement: Essential Navigation Items
+The navigation MUST only contain the following icons:
+1. **Catalog**: Grid/Shopping Bag icon.
+2. **History**: Clock/Transaction icon.
+3. **Shift**: Safe/Briefcase icon.
+4. **Settings**: Gear icon.
+
+Labels SHALL only be visible on the active item or in the sidebar.
+
+## 10. Accessibility
 
 ### Requirement: Accessibility Standards
 The system MUST ensure the UI is optimized for fast-paced retail environments with high touch accuracy, and that all critical features (Shift Management, History) are reachable on all screen sizes.
@@ -141,32 +209,3 @@ The system MUST ensure the UI is optimized for fast-paced retail environments wi
 - GIVEN the standard theme
 - WHEN text is rendered over background
 - THEN it MUST maintain a contrast ratio of at least 4.5:1.
-
-## 7. Responsive Behavior
-
-### Requirement: Responsive Shell (Navigation)
-The system MUST implement an adaptive `ResponsiveScaffold` as the root navigation container to ensure consistent access to all modules across different device sizes.
-- **Mobile (< 800px)**: MUST use a `BottomNavigationBar` and a `MobileHeader`.
-- **Tablet/Desktop (>= 800px)**: MUST use a persistent `NavigationRail` (Sidebar).
-
-#### Scenario: Mobile Layout
-- GIVEN a screen width of 375px
-- WHEN the application is rendered
-- THEN the system SHALL display the `BottomNavigationBar`
-- AND the `MobileHeader` MUST be visible.
-
-#### Scenario: Tablet Layout
-- GIVEN a screen width of 1024px
-- WHEN the application is rendered
-- THEN the system SHALL display the `NavigationRail` (Sidebar)
-- AND the `BottomNavigationBar` MUST NOT be visible.
-
-### Requirement: Unified Action Components
-The system MUST use standardized, shared widgets for critical actions to ensure visual and functional parity.
-- **ChargeButton**: MUST display the label "COBRAR" and maintain consistent styling across all layouts.
-- **ShiftStatusIndicator**: MUST be visible in all navigation modes (Mobile Header and Tablet Sidebar).
-
-#### Scenario: Consistent Labeling
-- GIVEN any screen size
-- WHEN the checkout button is rendered
-- THEN it MUST display the text "COBRAR".

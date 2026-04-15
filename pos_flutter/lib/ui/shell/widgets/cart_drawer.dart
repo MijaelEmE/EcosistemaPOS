@@ -134,19 +134,26 @@ class CartDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryRow(String label, String value, {bool isBold = false}) {
+  Widget _buildSummaryRow(String label, String value,
+      {bool isBold = false, Color? color}) {
+    final labelStyle = isBold
+        ? AppTypography.body.copyWith(fontWeight: FontWeight.bold, color: color)
+        : AppTypography.muted.copyWith(color: color);
+    final valueStyle = isBold
+        ? AppTypography.header.copyWith(color: color)
+        : AppTypography.body.copyWith(color: color);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: isBold
-              ? AppTypography.body.copyWith(fontWeight: FontWeight.bold)
-              : AppTypography.muted,
+        Expanded(
+          child: Text(
+            label,
+            style: labelStyle,
+          ),
         ),
         Text(
           value,
-          style: isBold ? AppTypography.header : AppTypography.body,
+          style: valueStyle,
         ),
       ],
     );

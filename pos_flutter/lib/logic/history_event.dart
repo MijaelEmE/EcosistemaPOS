@@ -1,3 +1,5 @@
+import '../data/local/db.dart';
+
 abstract class HistoryEvent {}
 
 class LoadHistory extends HistoryEvent {}
@@ -13,6 +15,6 @@ class SelectSale extends HistoryEvent {
 }
 
 class UpdateHistory extends HistoryEvent {
-  final List<dynamic> sales; // List<Sale> from Drift
+  final List<Sale> sales;
   UpdateHistory(this.sales);
 }

@@ -92,18 +92,6 @@ class EcosistemaPOSApp extends StatelessWidget {
             selectedIcon: Icons.shopping_cart,
             screen: CatalogScreen(),
           ),
-          MainNavigationDestination(
-            label: 'Caja',
-            icon: Icons.account_balance_wallet_outlined,
-            selectedIcon: Icons.account_balance_wallet,
-            screen: ShiftScreen(),
-          ),
-          MainNavigationDestination(
-            label: 'Historial',
-            icon: Icons.history_outlined,
-            selectedIcon: Icons.history,
-            screen: HistoryScreen(),
-          ),
         ],
       ),
     );

@@ -32,13 +32,13 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
         final items = await repository.getSaleItems(event.saleId);
         emit(state.copyWith(
           status: HistoryStatus.loaded,
-          selectedSale: sale,
+          selectedSale: () => sale,
           selectedSaleItems: items,
         ));
       } catch (e) {
         emit(state.copyWith(
           status: HistoryStatus.failure,
-          error: e.toString(),
+          error: () => e.toString(),
         ));
       }
     });
@@ -46,7 +46,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
     on<UpdateHistory>((event, emit) {
       emit(state.copyWith(
         status: HistoryStatus.loaded,
-        sales: event.sales.cast(),
+        sales: event.sales,
       ));
     });
   }

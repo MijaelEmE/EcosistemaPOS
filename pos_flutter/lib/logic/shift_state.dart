@@ -17,13 +17,13 @@ class ShiftState {
 
   ShiftState copyWith({
     ShiftStatus? status,
-    Shift? currentShift,
-    String? errorMessage,
+    Shift? Function()? currentShift,
+    String? Function()? errorMessage,
   }) {
     return ShiftState(
       status: status ?? this.status,
-      currentShift: currentShift ?? this.currentShift,
-      errorMessage: errorMessage ?? this.errorMessage,
+      currentShift: currentShift != null ? currentShift() : this.currentShift,
+      errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
     );
   }
 }

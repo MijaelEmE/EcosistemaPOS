@@ -24,14 +24,11 @@ class CheckoutScreen extends StatelessWidget {
             ),
           );
           context.read<SaleBloc>().add(ClearSale());
-          Navigator.of(context).pop();
-        } else if (state.status == SaleStatus.failure && state.error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.error!),
-              backgroundColor: Colors.red,
-            ),
-          );
+          Future.delayed(const Duration(milliseconds: 200), () {
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
+          });
         }
       },
       builder: (context, state) {
@@ -156,7 +153,7 @@ class CheckoutScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: style),
+        Expanded(child: Text(label, style: style)),
         Text(value, style: style),
       ],
     );

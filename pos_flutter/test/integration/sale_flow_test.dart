@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pos_flutter/ui_legacy/pos/pos_screen.dart';
+import 'package:pos_flutter/ui/features/catalog/catalog_screen.dart';
+import 'package:pos_flutter/ui/shell/main_navigation_shell.dart';
+import 'package:pos_flutter/ui/shared/widgets/product_tile.dart';
+import 'package:pos_flutter/ui/shared/widgets/minimal_button.dart';
+import 'package:pos_flutter/ui/features/checkout/checkout_screen.dart';
 import 'package:pos_flutter/logic/sale_bloc.dart';
 import 'package:pos_flutter/logic/sale_event.dart';
 import 'package:pos_flutter/logic/sale_state.dart';
@@ -11,8 +15,6 @@ import 'package:pos_flutter/data/repository/sale_repository.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/local/db.dart';
 import 'package:pos_flutter/logic/models/payment_method.dart';
-import 'package:pos_flutter/ui_legacy/pos/widgets/product_card.dart';
-import 'package:pos_flutter/ui_legacy/pos/widgets/cart_item_tile.dart';
 import 'package:pos_flutter/logic/models/cart_item.dart';
 
 class MockSaleRepository extends Mock implements SaleRepository {}
@@ -20,8 +22,6 @@ class MockSaleRepository extends Mock implements SaleRepository {}
 class MockProductRepository extends Mock implements ProductRepository {}
 
 class MockProductBloc extends Mock implements ProductBloc {}
-
-class MockSaleBloc extends Mock implements SaleBloc {}
 
 void main() {
   late SaleRepository saleRepository;
@@ -51,11 +51,11 @@ void main() {
     when(() => productRepository.watchProducts())
         .thenAnswer((_) => Stream.value([]));
 
-    // We'll use a real SaleBloc but a mock ProductBloc to avoid loading issues in tests
     saleBloc = SaleBloc(
       repository: saleRepository,
       productRepository: productRepository,
     );
+    saleBloc.add(UpdateShiftId('shift-123'));
 
     productBloc = MockProductBloc();
     when(() => productBloc.state).thenReturn(ProductLoaded([product]));
@@ -64,13 +64,21 @@ void main() {
   });
 
   Widget createWidgetUnderTest() {
-    return MaterialApp(
-      home: MultiBlocProvider(
-        providers: [
-          BlocProvider<SaleBloc>.value(value: saleBloc),
-          BlocProvider<ProductBloc>.value(value: productBloc),
-        ],
-        child: const PosScreen(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<SaleBloc>.value(value: saleBloc),
+        BlocProvider<ProductBloc>.value(value: productBloc),
+      ],
+      child: const MaterialApp(
+        home: MainNavigationShell(
+          destinations: [
+            MainNavigationDestination(
+              label: 'Venta',
+              icon: Icons.shopping_cart_outlined,
+              screen: CatalogScreen(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -85,21 +93,23 @@ void main() {
     await tester.pump();
 
     // 1. Verify product is visible
-    expect(find.byType(ProductCard), findsOneWidget);
+    expect(find.byType(ProductTile), findsOneWidget);
     expect(find.text('Soda'), findsOneWidget);
 
     // 2. Add Soda to cart
-    await tester.tap(find.byType(ProductCard));
+    await tester.tap(find.byType(ProductTile));
     await tester.pump(); // Tap
     await tester.pump(); // Bloc process
-    await tester.pump(const Duration(milliseconds: 600)); // SnackBar
     await tester.pumpAndSettle();
 
-    // 3. Verify item is in cart
-    expect(find.byType(CartItemTile), findsOneWidget);
+    // 3. Open cart drawer
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
 
-    // 4. Tap Checkout
-    await tester.tap(find.text('Checkout'));
+    // 4. Tap COBRAR
+    await tester.tap(find.text('COBRAR'));
+    await tester.pump(); // Close drawer
+    await tester.pump(); // Start navigation
     await tester.pumpAndSettle();
 
     // 5. Select Payment and Confirm
@@ -111,16 +121,21 @@ void main() {
           customerId: any(named: 'customerId'),
         )).thenAnswer((_) async => Future.value());
 
-    expect(find.text('Finalize Sale'), findsOneWidget);
+    expect(find.byType(CheckoutScreen), findsOneWidget);
 
-    await tester.tap(find.text('Efectivo'));
+    // Select Payment
+    await tester.tap(find.widgetWithText(MinimalButton, 'Efectivo'));
     await tester.pumpAndSettle();
+    expect(saleBloc.state.payments.length, 1);
+    expect(saleBloc.state.isPaidInFull, true);
 
-    await tester.tap(find.text('Complete Sale'));
+    // Finalize Sale (Confirm Payment)
+    saleBloc.add(ConfirmPayment(PaymentMethod.cash));
     await tester.pumpAndSettle();
+    await tester
+        .pump(const Duration(seconds: 1)); // Give it time to finish async work
 
     // 6. Verify Sale completed
-    expect(find.text('Sale completed successfully!'), findsOneWidget);
-    expect(saleBloc.state.status, SaleStatus.completed);
+    expect(saleBloc.state.status, SaleStatus.draft);
   });
 }

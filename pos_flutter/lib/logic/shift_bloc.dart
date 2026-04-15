@@ -12,13 +12,14 @@ class ShiftBloc extends Bloc<ShiftEvent, ShiftState> {
       try {
         final shift = await repository.getCurrentShift();
         if (shift != null) {
-          emit(state.copyWith(status: ShiftStatus.open, currentShift: shift));
+          emit(state.copyWith(
+              status: ShiftStatus.open, currentShift: () => shift));
         } else {
           emit(state.copyWith(status: ShiftStatus.closed));
         }
       } catch (e) {
         emit(state.copyWith(
-            status: ShiftStatus.error, errorMessage: e.toString()));
+            status: ShiftStatus.error, errorMessage: () => e.toString()));
       }
     });
 
@@ -29,7 +30,7 @@ class ShiftBloc extends Bloc<ShiftEvent, ShiftState> {
         add(LoadCurrentShift());
       } catch (e) {
         emit(state.copyWith(
-            status: ShiftStatus.error, errorMessage: e.toString()));
+            status: ShiftStatus.error, errorMessage: () => e.toString()));
       }
     });
 
@@ -39,10 +40,11 @@ class ShiftBloc extends Bloc<ShiftEvent, ShiftState> {
       try {
         await repository.endShift(
             state.currentShift!.id, event.finalBalanceCents);
-        emit(state.copyWith(status: ShiftStatus.closed, currentShift: null));
+        emit(state.copyWith(
+            status: ShiftStatus.closed, currentShift: () => null));
       } catch (e) {
         emit(state.copyWith(
-            status: ShiftStatus.error, errorMessage: e.toString()));
+            status: ShiftStatus.error, errorMessage: () => e.toString()));
       }
     });
   }
