@@ -4,6 +4,7 @@ import (
 	"github.com/ecosistema-pos/backend/internal/domain/repository"
 	"github.com/ecosistema-pos/backend/internal/usecase/command_handler"
 	"github.com/ecosistema-pos/backend/internal/usecase/sync_handler"
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -18,7 +19,15 @@ func SetupRouter(
 	paymentMethodRepo repository.PaymentMethodRepository,
 ) *gin.Engine {
 	r := gin.Default()
-	// ...
+
+	// Configuración de CORS oficial
+	r.Use(cors.New(cors.Config{
+		AllowAllOrigins:  true,
+		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Length", "Content-Type", "Authorization"},
+		AllowCredentials: true,
+	}))
+
 	v1 := r.Group("/api/v1")
 	{
 		commands := v1.Group("/commands")
