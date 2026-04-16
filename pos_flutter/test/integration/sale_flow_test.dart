@@ -7,27 +7,46 @@ import 'package:pos_flutter/ui/shell/main_navigation_shell.dart';
 import 'package:pos_flutter/ui/shared/widgets/product_tile.dart';
 import 'package:pos_flutter/ui/shared/widgets/minimal_button.dart';
 import 'package:pos_flutter/ui/features/checkout/checkout_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos_flutter/ui/features/catalog/catalog_screen.dart';
+import 'package:pos_flutter/ui/shell/main_navigation_shell.dart';
+import 'package:pos_flutter/ui/shared/widgets/product_tile.dart';
+import 'package:pos_flutter/ui/shared/widgets/minimal_button.dart';
+import 'package:pos_flutter/ui/features/checkout/checkout_screen.dart';
 import 'package:pos_flutter/logic/sale_bloc.dart';
 import 'package:pos_flutter/logic/sale_event.dart';
 import 'package:pos_flutter/logic/sale_state.dart';
 import 'package:pos_flutter/logic/product_bloc.dart';
+import 'package:pos_flutter/logic/shift_bloc.dart';
+import 'package:pos_flutter/logic/shift_state.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
+import 'package:pos_flutter/data/repository/shift_repository.dart';
 import 'package:pos_flutter/data/local/db.dart';
 import 'package:pos_flutter/logic/models/payment_method.dart';
 import 'package:pos_flutter/logic/models/cart_item.dart';
+import 'package:pos_flutter/ui/core/typography.dart';
 
 class MockSaleRepository extends Mock implements SaleRepository {}
 
 class MockProductRepository extends Mock implements ProductRepository {}
 
+class MockShiftRepository extends Mock implements ShiftRepository {}
+
 class MockProductBloc extends Mock implements ProductBloc {}
+
+class MockShiftBloc extends Mock implements ShiftBloc {}
 
 void main() {
   late SaleRepository saleRepository;
   late ProductRepository productRepository;
+  late ShiftRepository shiftRepository;
   late SaleBloc saleBloc;
   late ProductBloc productBloc;
+  late ShiftBloc shiftBloc;
 
   final product = Product(
     id: '1',
@@ -39,6 +58,7 @@ void main() {
   );
 
   setUpAll(() {
+    AppTypography.useGoogleFonts = false;
     registerFallbackValue(PaymentMethod.cash);
     registerFallbackValue(
         AddItem(CartItem(productId: '1', name: 'Soda', priceCents: 150)));
@@ -47,6 +67,7 @@ void main() {
   setUp(() {
     saleRepository = MockSaleRepository();
     productRepository = MockProductRepository();
+    shiftRepository = MockShiftRepository();
 
     when(() => productRepository.watchProducts())
         .thenAnswer((_) => Stream.value([]));
@@ -61,6 +82,12 @@ void main() {
     when(() => productBloc.state).thenReturn(ProductLoaded([product]));
     when(() => productBloc.stream)
         .thenAnswer((_) => Stream.value(ProductLoaded([product])));
+
+    shiftBloc = MockShiftBloc();
+    when(() => shiftBloc.state)
+        .thenReturn(ShiftState(status: ShiftStatus.open));
+    when(() => shiftBloc.stream)
+        .thenAnswer((_) => Stream.value(ShiftState(status: ShiftStatus.open)));
   });
 
   Widget createWidgetUnderTest() {
@@ -68,6 +95,7 @@ void main() {
       providers: [
         BlocProvider<SaleBloc>.value(value: saleBloc),
         BlocProvider<ProductBloc>.value(value: productBloc),
+        BlocProvider<ShiftBloc>.value(value: shiftBloc),
       ],
       child: const MaterialApp(
         home: MainNavigationShell(
@@ -126,16 +154,38 @@ void main() {
     // Select Payment
     await tester.tap(find.widgetWithText(MinimalButton, 'Efectivo'));
     await tester.pumpAndSettle();
+
+    // Confirm Amount in Dialog
+    await tester.tap(find.text('AGREGAR'));
+    await tester.pumpAndSettle();
+
     expect(saleBloc.state.payments.length, 1);
     expect(saleBloc.state.isPaidInFull, true);
 
     // Finalize Sale (Confirm Payment)
-    saleBloc.add(ConfirmPayment(PaymentMethod.cash));
-    await tester.pumpAndSettle();
-    await tester
-        .pump(const Duration(seconds: 1)); // Give it time to finish async work
+    when(() => saleRepository.createSale(
+          streamId: any(named: 'streamId'),
+          items: any(named: 'items'),
+          payments: any(named: 'payments'),
+          shiftId: any(named: 'shiftId'),
+          customerId: any(named: 'customerId'),
+        )).thenAnswer((_) async => 'sale-123');
+
+    final confirmButton = find.text('CONFIRMAR PAGO');
+    expect(confirmButton, findsOneWidget);
+    await tester.tap(confirmButton);
+
+    // Use runAsync to allow the Bloc's async event handler to complete
+    await tester.runAsync(() async {
+      // Pump several times to process events
+      for (int i = 0; i < 10; i++) {
+        await Future.delayed(const Duration(milliseconds: 50));
+        await tester.pump();
+        if (saleBloc.state.status == SaleStatus.completed) break;
+      }
+    });
 
     // 6. Verify Sale completed
-    expect(saleBloc.state.status, SaleStatus.draft);
+    expect(saleBloc.state.status, SaleStatus.completed);
   });
 }

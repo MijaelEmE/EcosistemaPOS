@@ -80,11 +80,14 @@ class MinimalButton extends StatelessWidget {
                         Icon(icon, color: foregroundColor, size: 20),
                         const SizedBox(width: 8),
                       ],
-                      Text(
-                        label,
-                        style: AppTypography.body.copyWith(
-                          color: foregroundColor,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: AppTypography.body.copyWith(
+                            color: foregroundColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

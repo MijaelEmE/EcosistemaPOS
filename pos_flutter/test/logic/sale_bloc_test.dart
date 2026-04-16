@@ -194,5 +194,69 @@ void main() {
             state.error == 'El pago fiado requiere seleccionar un cliente'),
       ],
     );
+
+    group('SaleBloc - Split Payments', () {
+      final item = CartItem(
+        productId: 'prod-1',
+        name: 'Test Product',
+        priceCents: 1000,
+        quantity: 1,
+      );
+
+      blocTest<SaleBloc, SaleState>(
+        'Multiple payments should accumulate and allow completion',
+        build: () {
+          when(() => repository.createSale(
+                streamId: any(named: 'streamId'),
+                items: any(named: 'items'),
+                payments: any(named: 'payments'),
+                shiftId: any(named: 'shiftId'),
+                customerId: any(named: 'customerId'),
+              )).thenAnswer((_) async => 'sale-123');
+          return saleBloc;
+        },
+        seed: () => SaleState(
+          items: [item],
+          status: SaleStatus.checkout,
+          shiftId: 'shift-1',
+        ),
+        act: (bloc) {
+          bloc.add(AddPayment(
+              Payment(method: PaymentMethod.cash, amountCents: 500)));
+          bloc.add(AddPayment(
+              Payment(method: PaymentMethod.card, amountCents: 600)));
+          bloc.add(ConfirmPayment(PaymentMethod.cash));
+        },
+        expect: () => [
+          predicate<SaleState>(
+              (state) => state.payments.length == 1 && state.paidCents == 500),
+          predicate<SaleState>(
+              (state) => state.payments.length == 2 && state.paidCents == 1100),
+          predicate<SaleState>((state) => state.status == SaleStatus.completed),
+        ],
+      );
+
+      blocTest<SaleBloc, SaleState>(
+        'Partial payment should prevent completion',
+        build: () => saleBloc,
+        seed: () => SaleState(
+          items: [item],
+          status: SaleStatus.checkout,
+          shiftId: 'shift-1',
+        ),
+        act: (bloc) {
+          bloc.add(AddPayment(
+              Payment(method: PaymentMethod.cash, amountCents: 500)));
+          bloc.add(ConfirmPayment(PaymentMethod.cash));
+        },
+        expect: () => [
+          predicate<SaleState>(
+              (state) => state.payments.length == 1 && state.paidCents == 500),
+          predicate<SaleState>((state) =>
+              state.status == SaleStatus.failure &&
+              state.error == 'El pago está incompleto'),
+        ],
+      );
+    });
   });
 }

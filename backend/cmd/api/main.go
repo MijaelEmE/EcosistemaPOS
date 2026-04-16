@@ -53,6 +53,9 @@ func main() {
 	shiftProjectionWorker := projection_worker.NewShiftProjectionWorker(eventStore, shiftRepo, checkpointRepo)
 	go shiftProjectionWorker.Start(ctx)
 
+	paymentMethodProjectionWorker := projection_worker.NewPaymentMethodProjectionWorker(eventStore, paymentMethodRepo, checkpointRepo)
+	go paymentMethodProjectionWorker.Start(ctx)
+
 	// Setup router
 	router := api.SetupRouter(saleHandler, pushHandler, productHandler, productRepo, shiftHandler, shiftRepo, paymentMethodRepo)
 

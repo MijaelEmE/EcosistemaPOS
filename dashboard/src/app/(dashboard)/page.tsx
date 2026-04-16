@@ -10,13 +10,13 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8" suppressHydrationWarning>
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
         <p className="mt-2 text-sm text-slate-700">Welcome to your EcosistemaPOS backoffice.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4" suppressHydrationWarning>
         {stats.map((item) => (
           <div key={item.name} className="overflow-hidden rounded-lg bg-white shadow">
             <div className="p-5">

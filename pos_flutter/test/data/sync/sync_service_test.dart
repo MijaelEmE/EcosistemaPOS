@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
+import 'package:pos_flutter/data/repository/payment_method_repository.dart';
 import 'package:pos_flutter/data/sync/sync_service.dart';
 import 'package:pos_flutter/data/local/db.dart';
 
@@ -12,11 +13,15 @@ class MockSaleRepository extends Mock implements SaleRepository {}
 
 class MockProductRepository extends Mock implements ProductRepository {}
 
+class MockPaymentMethodRepository extends Mock
+    implements PaymentMethodRepository {}
+
 class MockHttpClient extends Mock implements http.Client {}
 
 void main() {
   late SaleRepository repository;
   late ProductRepository productRepository;
+  late PaymentMethodRepository paymentMethodRepository;
   late http.Client httpClient;
   late SyncService syncService;
 
@@ -28,8 +33,10 @@ void main() {
   setUp(() {
     repository = MockSaleRepository();
     productRepository = MockProductRepository();
+    paymentMethodRepository = MockPaymentMethodRepository();
     httpClient = MockHttpClient();
-    syncService = SyncService(repository, productRepository,
+    syncService = SyncService(
+        repository, productRepository, paymentMethodRepository,
         baseUrl: 'http://localhost:8080', client: httpClient);
     SharedPreferences.setMockInitialValues({});
   });

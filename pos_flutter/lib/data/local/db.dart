@@ -64,12 +64,24 @@ class SaleItems extends Table {
   IntColumn get priceCents => integer()();
 }
 
-@DriftDatabase(tables: [LocalEvents, Products, Shifts, Sales, SaleItems])
+@DataClassName('PaymentMethodEntry')
+class PaymentMethods extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get icon => text().nullable()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(
+    tables: [LocalEvents, Products, Shifts, Sales, SaleItems, PaymentMethods])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -82,6 +94,9 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(shifts);
           await m.createTable(sales);
           await m.createTable(saleItems);
+        }
+        if (from < 4) {
+          await m.createTable(paymentMethods);
         }
       },
     );

@@ -9,9 +9,9 @@ Define the technical requirements, business logic, and reactive behavior for the
 The system MUST define a `CartItem` model to represent products in the active sale.
 - **productId**: UUID (MUST match `id` in Drift `products` table)
 - **name**: String (Snapshot of product name at time of addition)
-- **price**: int (Price in cents)
+- **priceCents**: int (Price in cents)
 - **quantity**: int (Positive integer)
-- **discount**: int (Discount in cents per unit)
+- **discountCents**: int (Discount in cents per unit)
 
 ### PaymentMethod
 The system MUST define a `PaymentMethod` model for processing transactions.
@@ -176,24 +176,53 @@ When entering the payment flow, the UI MUST enter a "Zen Mode" (minimalist focus
 - WHEN the payment screen appears
 - THEN all navigation elements (Sidebar/Bottom-nav) SHALL be hidden.
 
-### Requirement: Minimalist Receipt Preview
-The receipt preview SHALL be a simple, high-contrast text list without simulated paper textures.
+### Requirement: Minimalist Receipt Preview & PDF Generation
+The system MUST generate a minimalist PDF receipt (supporting both 80mm Thermal and Standard A4) after a successful sale.
+
+#### Structure:
+- **Header**: Business Logo (optional), Business Name (Large, Bold), Date/Time, and Ticket ID.
+- **Items**: Table with [Item Name], [Qty], [Price], and [Subtotal].
+- **Totals**: Big and Bold Total Amount.
+- **Payments**: Breakdown of all payment entries (Method and Amount).
+- **Footer**: "Gracias por su compra".
+
+#### Scenario: PDF Generation
+- GIVEN a confirmed sale with multiple items and payments
+- WHEN the user requests the receipt
+- THEN the system MUST produce a PDF file containing the full transaction detail.
+
+### Requirement: Native Receipt Sharing
+The system MUST allow sharing the generated PDF receipt using the device's native sharing dialog (e.g., WhatsApp, Telegram).
+
+#### Logic Flow:
+1. User taps "Compartir Comprobante".
+2. System generates the PDF via `ReceiptService`.
+3. System saves the PDF to a temporary directory.
+4. System invokes the native share sheet with the file.
+
+#### Scenario: Sharing to messaging app
+- GIVEN a generated PDF receipt
+- WHEN the user selects a messaging app from the share sheet
+- THEN the PDF file MUST be successfully attached to the message.
 
 ## 9. Navigation Spec
 
-### Requirement: Dual-Mode Navigation
-The system SHALL adapt navigation based on device type:
-- **Tablet/Desktop**: Fixed Sidebar on the left.
-- **Mobile**: Bottom Navigation bar.
+### Requirement: Navigation Structure
+The system SHALL use a Side Drawer for secondary navigation items and keep the main view focused on the Catalog.
 
-### Requirement: Essential Navigation Items
-The navigation MUST only contain the following icons:
-1. **Catalog**: Grid/Shopping Bag icon.
-2. **History**: Clock/Transaction icon.
-3. **Shift**: Safe/Briefcase icon.
-4. **Settings**: Gear icon.
+#### Scenario: Open App Drawer
+- GIVEN the user is on the Catalog screen
+- WHEN the user taps the menu icon in the top-left corner
+- THEN the `AppDrawer` SHALL slide in from the left.
 
-Labels SHALL only be visible on the active item or in the sidebar.
+### Requirement: AppDrawer Items
+The `AppDrawer` MUST contain the following navigation destinations:
+1. **Catalog**: Main grid view.
+2. **Shift (Caja)**: Shift management.
+3. **History (Historial)**: Past transactions.
+4. **Settings (Configuración)**: App settings.
+
+(Previously: These items were in a fixed Sidebar or Bottom Navigation bar)
 
 ## 10. Accessibility
 
@@ -208,4 +237,22 @@ The system MUST ensure the UI is optimized for fast-paced retail environments wi
 #### Scenario: High-Contrast Visibility
 - GIVEN the standard theme
 - WHEN text is rendered over background
-- THEN it MUST maintain a contrast ratio of at least 4.5:1.
+-     THEN it MUST maintain a contrast ratio of at least 4.5:1.
+
+## 11. POS Synchronization & Feedback
+
+### Requirement: Bloc-to-Bloc Shift Sync
+The system MUST ensure that the `SaleBloc` is updated with the current `shiftId` from `ShiftBloc` to allow adding items to a sale.
+
+#### Scenario: Sync shiftId on navigation shell
+- GIVEN the `MainNavigationShell` is active
+- WHEN the `ShiftBloc` state changes to a state with a `currentShift`
+- THEN the system MUST dispatch `UpdateShiftId(state.currentShift.id)` to `SaleBloc`.
+
+### Requirement: Feedback for Missing Shift
+The system MUST provide visual feedback when a user attempts to add an item to the cart without an active open shift.
+
+#### Scenario: Add item without shift
+- GIVEN there is no active open shift
+- WHEN the user taps on a product tile to add it to the cart
+- THEN the system SHALL display a Snackbar with the message "Debe abrir caja para iniciar una venta".

@@ -11,7 +11,7 @@ The system MUST maintain a read model table named `products` in PostgreSQL.
 | id | UUID | No | Primary Key |
 | name | VARCHAR(255) | No | Display name |
 | sku | VARCHAR(50) | No | Unique Stock Keeping Unit |
-| price | INTEGER | No | Price in cents (e.g., 1500 = $15.00) |
+| price_cents | INTEGER | No | Price in cents (e.g., 1500 = $15.00) |
 | category | VARCHAR(100) | Yes | Product category name |
 | stock_quantity | INTEGER | No | Current stock level (default 0) |
 | created_at | TIMESTAMP | No | Record creation time |
@@ -27,7 +27,7 @@ Represented in the `events` table with type `ProductCreated`.
     "id": "uuid",
     "name": "string",
     "sku": "string",
-    "price": "int",
+    "price_cents": "int",
     "category": "string",
     "stock_quantity": "int"
   }
@@ -41,13 +41,19 @@ Represented in the `events` table with type `ProductUpdated`.
     "id": "uuid",
     "name": "string",
     "sku": "string",
-    "price": "int",
+    "price_cents": "int",
     "category": "string",
     "stock_quantity": "int"
   }
   ```
 
-## 3. API Contracts
+### Requirement: API Contracts
+All product-related API endpoints SHALL use `price_cents` instead of `price` in request and response bodies.
+
+#### Scenario: POST /api/v1/products
+- GIVEN a valid product payload with `price_cents`
+- WHEN the request is sent
+- THEN the system SHALL return 201 Created with the full product object using `price_cents`.
 
 ### POST /api/v1/products
 Creates a new product by emitting a `CreateProduct` command and resulting `ProductCreated` event.
@@ -56,7 +62,7 @@ Creates a new product by emitting a `CreateProduct` command and resulting `Produ
   {
     "name": "string",
     "sku": "string",
-    "price": 1000,
+    "price_cents": 1000,
     "category": "string",
     "stock_quantity": 50
   }
@@ -67,7 +73,7 @@ Creates a new product by emitting a `CreateProduct` command and resulting `Produ
     "id": "uuid",
     "name": "string",
     "sku": "string",
-    "price": 1000,
+    "price_cents": 1000,
     "category": "string",
     "stock_quantity": 50,
     "created_at": "timestamp",

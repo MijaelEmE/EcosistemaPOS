@@ -15,13 +15,13 @@ export default function DashboardLayout({
   ];
 
   return (
-    <div className="flex min-h-screen bg-slate-100 font-sans">
+    <div className="flex min-h-screen bg-slate-100 font-sans" suppressHydrationWarning>
       {/* Sidebar */}
-      <div className="w-64 bg-slate-900 text-white flex-shrink-0">
+      <div className="w-64 bg-slate-900 text-white flex-shrink-0" suppressHydrationWarning>
         <div className="p-6">
           <h1 className="text-xl font-bold tracking-tight text-white">EcosistemaPOS</h1>
         </div>
-        <nav className="mt-6 px-4 space-y-2">
+        <nav className="mt-6 px-4 space-y-2" suppressHydrationWarning>
           {navigation.map((item) => (
             <Link
               key={item.name}
@@ -36,7 +36,7 @@ export default function DashboardLayout({
       </div>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden" suppressHydrationWarning>
         <header className="bg-white shadow-sm h-16 flex items-center px-8 z-10 flex-shrink-0">
           <h2 className="text-lg font-semibold text-slate-800">Backoffice</h2>
         </header>

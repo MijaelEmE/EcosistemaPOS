@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos_flutter/data/local/db.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pos_flutter/data/local/db.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
+import 'package:pos_flutter/data/repository/payment_method_repository.dart';
 import 'package:pos_flutter/data/sync/sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:drift/native.dart';
@@ -24,12 +27,14 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     final productRepo = ProductRepository(db);
     final saleRepo = SaleRepository(db);
+    final paymentMethodRepo = PaymentMethodRepository(db);
 
     SharedPreferences.setMockInitialValues({});
 
     final syncService = SyncService(
       saleRepo,
       productRepo,
+      paymentMethodRepo,
       baseUrl: baseUrl,
     );
 

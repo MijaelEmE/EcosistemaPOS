@@ -6,26 +6,51 @@ Enable flexible payment options including split payments (multiple methods per s
 ## Requirements
 
 ### Requirement: Split Payment Support
-The system MUST allow a single sale to be covered by multiple payment entries of different types.
+The system MUST manage an internal list of payments during the `Checkout` phase and allow a single sale to be covered by multiple entries.
 
-#### Scenario: Add multiple payments to a sale
-- GIVEN a sale with a total of $50.00
-- WHEN the user adds a "CASH" payment of $20.00
-- AND a "CARD" payment of $30.00
-- THEN the "Remaining Balance" MUST be $0.00
-- AND the sale SHALL be eligible for completion.
+#### State Transitions:
+- **Enter Checkout**: Items are locked. `TotalAmount` is fixed. `PendingAmount` initializes to `TotalAmount`.
+- **Add Payment**: User selects a method and enters an amount.
+    - If `amount <= PendingAmount`, the payment is added to the list.
+    - If `amount > PendingAmount`, the system SHALL allow it ONLY for **CASH** (treating it as change/vuelto).
+- **Remove Payment**: User can remove any payment from the list.
+- **Confirm Sale**: Enabled ONLY when `PendingAmount <= 0`.
+
+#### Scenario: Split payment happy path
+- GIVEN a sale with `TotalAmount = 1000`
+- WHEN the user adds "CASH" for `400`
+- THEN `PendingAmount` MUST be `600`
+- AND "Confirmar" button MUST be disabled.
+- WHEN the user adds "CARD" for `600`
+- THEN `PendingAmount` MUST be `0`
+- AND "Confirmar" button MUST be enabled.
 
 #### Scenario: Payment validation
 - GIVEN a sale with total $X
 - WHEN the sum of payments is LESS than $X
 - THEN the system MUST NOT allow the sale to be confirmed.
 
-### Requirement: Payment Data Model
-Every payment MUST be recorded with:
-- **type**: Enum (CASH, CARD, WALLET, CREDIT)
+### Requirement: Payment Data Model & Custom Methods
+The system MUST support dynamic payment methods synchronized from the backend.
+
+#### Backend API:
+- **Endpoint**: `GET /api/v1/payment-methods`
+- **Response**: List of objects with `id` (UUID), `name`, `icon`, and `is_default`.
+
+#### Local Persistence (Drift):
+Every payment method MUST be cached locally with:
+- `id`: Text (Primary Key)
+- `name`: Text (Required)
+- `icon`: Text (Optional)
+- `is_default`: Boolean
+
+#### Transaction Record:
+Every payment entry MUST be recorded with:
+- **methodId**: String (MUST match a valid `PaymentMethod.id`)
 - **amount**: Integer (Cents, NOT NULL)
 - **timestamp**: Timestamp (NOT NULL)
-- **metadata**: JSON (Optional, e.g., card_last_4, transaction_id)
+- **metadata**: JSON (Optional)
+
 
 ### Requirement: Fiado (Credit) Logic
 The system MUST support "Fiado" as a payment method, requiring customer identification for debt tracking.

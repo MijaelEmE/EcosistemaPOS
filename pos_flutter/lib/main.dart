@@ -5,6 +5,7 @@ import 'package:pos_flutter/data/local/db.dart';
 import 'package:pos_flutter/data/repository/product_repository.dart';
 import 'package:pos_flutter/data/repository/sale_repository.dart';
 import 'package:pos_flutter/data/repository/shift_repository.dart';
+import 'package:pos_flutter/data/repository/payment_method_repository.dart';
 import 'package:pos_flutter/data/sync/sync_service.dart';
 import 'package:pos_flutter/logic/history_bloc.dart';
 import 'package:pos_flutter/logic/history_event.dart';
@@ -29,11 +30,13 @@ void main() async {
   final productRepository = ProductRepository(database);
   final saleRepository = SaleRepository(database);
   final shiftRepository = ShiftRepository(database);
+  final paymentMethodRepository = PaymentMethodRepository(database);
 
   // 3. Inicializar Sync Service
   final syncService = SyncService(
     saleRepository,
     productRepository,
+    paymentMethodRepository,
     baseUrl: AppConfig.baseUrl,
     client: http.Client(),
   );
@@ -47,6 +50,7 @@ void main() async {
         RepositoryProvider.value(value: productRepository),
         RepositoryProvider.value(value: saleRepository),
         RepositoryProvider.value(value: shiftRepository),
+        RepositoryProvider.value(value: paymentMethodRepository),
       ],
       child: MultiBlocProvider(
         providers: [
