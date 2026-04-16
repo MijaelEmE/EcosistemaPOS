@@ -51,6 +51,7 @@ func GetProductsHandler(repo repository.ProductRepository) gin.HandlerFunc {
 
 		products, err := repo.GetAll(c.Request.Context(), since)
 		if err != nil {
+			fmt.Printf("DATABASE ERROR in GetProducts: %v\n", err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}

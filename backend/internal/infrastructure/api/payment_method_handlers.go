@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"github.com/ecosistema-pos/backend/internal/domain/repository"
 	"github.com/gin-gonic/gin"
 	"net/http"
@@ -11,6 +12,7 @@ func GetPaymentMethodsHandler(repo repository.PaymentMethodRepository) gin.Handl
 	return func(c *gin.Context) {
 		methods, err := repo.GetAll(c.Request.Context())
 		if err != nil {
+			fmt.Printf("DATABASE ERROR in GetPaymentMethods: %v\n", err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
